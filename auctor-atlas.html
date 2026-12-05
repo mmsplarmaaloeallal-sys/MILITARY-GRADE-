@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auctor Atlas</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#11151f; --panel2:#0e121b; --border:#1e2635; --border2:#2a3550;
+  --text:#d7dee9; --dim:#8b96a5; --faint:#5b6675; --accent:#e8b339; --accent2:#4da3ff;
+  --ok:#3ddc84; --warn:#f2853f; --bad:#ff5470; --cyan:#38d1d1;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%; overflow:hidden;}
+body{
+  background:var(--bg); color:var(--text);
+  font:13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex; flex-direction:column;
+}
+header{
+  height:46px; flex:0 0 46px; display:flex; align-items:center; gap:8px; padding:0 10px;
+  background:var(--panel); border-bottom:1px solid var(--border); white-space:nowrap; overflow-x:auto; overflow-y:hidden;
+}
+header::-webkit-scrollbar{height:0;}
+.logo{display:flex; align-items:baseline; gap:7px; margin-right:6px;}
+.logo b{font-size:14px; letter-spacing:.06em; color:var(--accent);}
+.logo span{font-size:10px; color:var(--faint); letter-spacing:.14em; text-transform:uppercase;}
+.vtabs{display:flex; gap:2px;}
+.vtab{
+  border:1px solid transparent; background:transparent; color:var(--dim); cursor:pointer;
+  padding:4px 9px; border-radius:6px; font-size:12px; font-family:inherit;
+}
+.vtab .k{color:var(--faint); font-size:10px; margin-right:4px;}
+.vtab:hover{color:var(--text); background:#161c29;}
+.vtab.active{color:var(--accent); border-color:var(--border2); background:#1a2030;}
+.vtab.active .k{color:var(--accent);}
+.hspace{flex:1;}
+.hctl{display:flex; align-items:center; gap:6px;}
+.hbtn{
+  background:#161c29; border:1px solid var(--border); color:var(--dim); cursor:pointer;
+  padding:4px 10px; border-radius:6px; font-size:12px; font-family:inherit;
+}
+.hbtn:hover{color:var(--text); border-color:var(--border2);}
+.hbtn.on{color:var(--cyan); border-color:var(--cyan);}
+select.hsel{
+  background:#161c29; border:1px solid var(--border); color:var(--text);
+  padding:4px 6px; border-radius:6px; font-size:12px; font-family:inherit; outline:none; cursor:pointer;
+}
+#search{
+  background:#0d1119; border:1px solid var(--border); color:var(--text); outline:none;
+  padding:5px 10px; border-radius:6px; width:190px; font-size:12px; font-family:inherit;
+}
+#search:focus{border-color:var(--accent2);}
+#searchCount{font-size:11px; color:var(--faint); min-width:52px;}
+main{flex:1; display:flex; min-height:0;}
+#inputPanel{
+  flex:0 0 340px; min-width:180px; max-width:60vw; display:flex; flex-direction:column;
+  background:var(--panel2); border-right:1px solid var(--border);
+}
+.phead{
+  display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid var(--border);
+  font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--dim);
+}
+.phead .fill{flex:1;}
+.mini{
+  background:transparent; border:1px solid var(--border); color:var(--dim); cursor:pointer;
+  border-radius:5px; padding:2px 7px; font-size:11px; font-family:inherit;
+}
+.mini:hover{color:var(--text); border-color:var(--border2);}
+#inputText{
+  flex:1; resize:none; border:0; outline:none; padding:10px 12px;
+  background:transparent; color:var(--text); font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+#inputText::placeholder{color:var(--faint);}
+#inputStatus{
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 10px;
+  border-top:1px solid var(--border); font-size:11px; color:var(--dim);
+}
+.chip{
+  padding:2px 8px; border-radius:10px; border:1px solid var(--border2); font-size:10px;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--accent);
+}
+.chip.blue{color:var(--accent2);}
+.chip.err{color:var(--bad); border-color:var(--bad);}
+#vizWrap{flex:1; position:relative; min-width:200px; background:var(--bg);}
+#canvas{position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab;}
+#canvas.dragging{cursor:grabbing;}
+#legend{
+  position:absolute; left:10px; bottom:10px; padding:8px 11px; border-radius:8px;
+  background:rgba(13,17,25,.88); border:1px solid var(--border); pointer-events:none;
+  font-size:11px; color:var(--dim); max-width:280px;
+}
+#legend .lt{font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-bottom:5px;}
+#legend .row{display:flex; align-items:center; gap:7px; margin:2px 0;}
+#legend .sw{width:9px; height:9px; border-radius:50%; flex:0 0 9px;}
+#hint{
+  position:absolute; right:10px; bottom:10px; text-align:right; pointer-events:none;
+  font-size:10px; color:var(--faint); line-height:1.7;
+}
+#inspector{
+  flex:0 0 320px; min-width:200px; max-width:55vw; overflow-y:auto;
+  background:var(--panel2); border-left:1px solid var(--border); padding:0 0 30px 0;
+}
+#inspector::-webkit-scrollbar{width:8px;}
+#inspector::-webkit-scrollbar-thumb{background:#232c3f; border-radius:4px;}
+.divider{flex:0 0 5px; cursor:col-resize; background:transparent;}
+.divider:hover{background:var(--border2);}
+.empty-insp{padding:22px 16px; color:var(--faint); font-size:12px; line-height:1.8;}
+.ihead{padding:12px 14px 10px; border-bottom:1px solid var(--border);}
+.ihead .itype{font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent);}
+.ihead h2{font-size:16px; font-weight:600; margin:3px 0 2px; word-break:break-word;}
+.ihead .iid{font-size:10px; color:var(--faint); font-family:ui-monospace,Menlo,Consolas,monospace; word-break:break-all;}
+.isec{padding:11px 14px; border-bottom:1px solid var(--border);}
+.isec h4{font-size:10px; letter-spacing:.13em; text-transform:uppercase; color:var(--faint); margin-bottom:7px;}
+.kv{display:flex; gap:8px; margin:3px 0; font-size:12px;}
+.kv .k{color:var(--dim); flex:0 0 110px;}
+.kv .v{word-break:break-word;}
+.tag{
+  display:inline-block; padding:2px 8px; border-radius:9px; font-size:10.5px; margin:1px 3px 1px 0;
+  border:1px solid var(--border2); color:var(--text);
+}
+.bar{height:4px; background:#1a2130; border-radius:2px; overflow:hidden; margin:3px 0 7px;}
+.bar i{display:block; height:100%; background:var(--accent2); border-radius:2px;}
+.relrow{
+  display:flex; align-items:center; gap:7px; padding:3px 0; cursor:pointer; font-size:12px;
+}
+.relrow:hover .rnode{color:var(--accent);}
+.relrow .rrel{color:var(--dim); font-size:10.5px; flex:0 0 108px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.relrow .rnode{color:var(--accent2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.relrow.rin .rnode{color:var(--ok);}
+.chainstep{
+  font-size:12px; padding:3px 0 3px 14px; position:relative; cursor:pointer; color:var(--text);
+}
+.chainstep::before{content:""; position:absolute; left:3px; top:0; bottom:0; width:1px; background:var(--border2);}
+.chainstep:last-child::before{bottom:50%;}
+.chainstep::after{content:""; position:absolute; left:0; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:var(--accent);}
+.chainstep:hover{color:var(--accent);}
+.revrow{font-size:11.5px; color:var(--dim); padding:2px 0; border-left:2px solid var(--border2); padding-left:8px; margin:4px 0;}
+.toast{
+  position:absolute; top:12px; left:50%; transform:translateX(-50%);
+  background:#1a2030; border:1px solid var(--border2); color:var(--text);
+  padding:7px 14px; border-radius:8px; font-size:12px; pointer-events:none; opacity:0; transition:opacity .25s;
+}
+.toast.show{opacity:1;}
+@media (max-width:900px){ #inputPanel{flex-basis:240px;} #inspector{flex-basis:260px;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>AUCTOR ATLAS</b><span>reality renderer</span></div>
+  <div class="vtabs" id="vtabs"></div>
+  <div class="hspace"></div>
+  <div class="hctl">
+    <select class="hsel" id="clusterSel" title="Clustering strategy">
+      <option value="domain">Cluster: Domain</option>
+      <option value="density">Cluster: Density</option>
+      <option value="status">Cluster: Status</option>
+      <option value="authority">Cluster: Authority</option>
+      <option value="provenance">Cluster: Provenance</option>
+    </select>
+    <button class="hbtn" id="ledgerBtn" title="Witness Ledger Mode: show only activity records and their actors/warrants">Ledger</button>
+    <button class="hbtn" id="fitBtn" title="Fit view (F)">&#x2302; Fit</button>
+    <button class="hbtn" id="relayoutBtn" title="Re-run force layout (R)">&#x21bb; Layout</button>
+    <input id="search" type="text" placeholder="Search nodes&#8230; ( / )" autocomplete="off" spellcheck="false">
+    <span id="searchCount"></span>
+  </div>
+</header>
+<main>
+  <section id="inputPanel">
+    <div class="phead">
+      Input <span class="fill"></span>
+      <select class="hsel" id="sampleSel" title="Load sample">
+        <option value="">samples&#8230;</option>
+        <option value="demo">Mixed document</option>
+        <option value="auctor">Auctor schema</option>
+        <option value="mkc">MKC ledger</option>
+        <option value="mermaid">Mermaid flow</option>
+        <option value="synthetic">Synthetic 10k stress</option>
+      </select>
+      <button class="mini" id="parseBtn" title="Re-parse now">Parse</button>
+      <button class="mini" id="collapseInput" title="Collapse / expand">&minus;</button>
+    </div>
+    <textarea id="inputText" spellcheck="false" placeholder="Paste anything: text, Markdown, Mermaid, JSON, YAML, MKC or Auctor records. Automatic parsing, no configuration."></textarea>
+    <div id="inputStatus">
+      <span class="chip" id="fmtChip">&mdash;</span>
+      <span id="countStats"></span>
+      <span id="parseErr"></span>
+    </div>
+  </section>
+  <div class="divider" id="divL"></div>
+  <section id="vizWrap">
+    <canvas id="canvas"></canvas>
+    <div id="legend"></div>
+    <div id="hint">drag node &middot; wheel zoom &middot; drag pan<br>dbl-click: focus &middot; right-click: collapse / expand<br>1&ndash;8 views &middot; F fit &middot; R layout &middot; Esc clear</div>
+    <div class="toast" id="toast"></div>
+  </section>
+  <div class="divider" id="divR"></div>
+  <aside id="inspector">
+    <div class="empty-insp" id="inspEmpty">
+      Nothing selected.<br><br>
+      Click a node to inspect its origin, evidence, authority chain, revisions, relationships and timeline position. The inspector always shows graph-local context from the RealityGraph.
+    </div>
+    <div id="inspBody" style="display:none"></div>
+  </aside>
+</main>
+<script>
+'use strict';
+
+const TYPE_COLORS = {
+  sovereign:'#e8b339', deed:'#e0c069', warrant:'#f2853f', worker:'#4da3ff',
+  custodian:'#ff5470', archivist:'#a06bff', domain:'#3ddc84',
+  claim:'#5aa9ff', evidence:'#3ddc84', decision:'#e8b339', proposal:'#f2853f',
+  implementation:'#38d1d1', question:'#e6d75a', risk:'#ff5470', dependency:'#a06bff',
+  concept:'#9aa7b8', ledger:'#7fd0c9', event:'#7fd0c9', unknown:'#8b96a5'
+};
+const EPISTEMIC_COLORS = {
+  source_defined:'#3ddc84', evidence_supported:'#4da3ff', decision:'#e8b339',
+  user_reported:'#e6d75a', proposed:'#f2853f', unknown:'#6b7686', disputed:'#ff5470'
+};
+const LIFECYCLE = {
+  verified:{color:'#3ddc84', dash:false},
+  implemented_unverified:{color:'#f2853f', dash:true},
+  archived:{color:'#6b7686', dash:false},
+  rejected:{color:'#ff5470', dash:false},
+  superseded:{color:'#8b96a5', dash:true},
+  unreviewed:{color:null, dash:false}
+};
+const REL_COLORS = {
+  grants:'#e8b339', authorizes:'#e8b339', delegates:'#e8b339', owns:'#e8b339',
+  received:'#e8b339', belongs_to:'#3ddc84', contains:'#5b6675',
+  depends_on:'#ff5470', requires:'#ff5470', supports:'#3ddc84', verifies:'#3ddc84',
+  contradicts:'#ff5470', implements:'#38d1d1', supersedes:'#a06bff',
+  derives_from:'#a06bff', references:'#5b6675', observes:'#7fd0c9', archives:'#7fd0c9',
+  proposes:'#f2853f', decides:'#e8b339', relates_to:'#3a4658'
+};
+const VERB_ALIASES = [
+  ['depends on','depends_on'],['depends_on','depends_on'],['dependent on','depends_on'],
+  ['requires','depends_on'],['belongs to','belongs_to'],['belongs_to','belongs_to'],
+  ['part of','belongs_to'],['member of','belongs_to'],['derives from','derives_from'],
+  ['derived from','derives_from'],['derives_from','derives_from'],
+  ['owns','owns'],['owned by','owned_by'],['own','owns'],
+  ['delegates','delegates'],['delegated','delegates'],['delegate','delegates'],
+  ['delegation to','delegates'],
+  ['supports','supports'],['supported','supports'],['support','supports'],
+  ['contradicts','contradicts'],['contradicted','contradicts'],['conflicts with','contradicts'],
+  ['implements','implements'],['implemented','implements'],['implement','implements'],
+  ['proposes','proposes'],['proposed','proposes'],['propose','proposes'],
+  ['decides','decides'],['decided','decides'],
+  ['verifies','verifies'],['verified','verifies'],['verify','verifies'],
+  ['observes','observes'],['observed','observes'],['observe','observes'],
+  ['archives','archives'],['archived','archives'],['archive','archives'],
+  ['references','references'],['references','references'],['cites','references'],
+  ['supersedes','supersedes'],['superseded','supersedes'],
+  ['received','received'],['receives','received'],
+  ['grants','grants'],['granted','grants'],
+  ['authorizes','authorizes'],['authorized','authorizes'],
+  ['contains','contains'],['includes','contains'],['contains','contains'],
+  ['has','contains']
+];
+const MKC_TYPES = new Set(['claim','evidence','decision','proposal','implementation','question','risk','dependency','concept','witness','ledger','event']);
+const MKC_ATTRS = new Set(['epistemic','lifecycle','status','confidence','importance','domain','id','note','origin','source','actor','warrant','result','description']);
+const LIFECYCLE_SET = new Set(Object.keys(LIFECYCLE));
+const EPISTEMIC_SET = new Set(Object.keys(EPISTEMIC_COLORS));
+const DATE_KEYS = ['timestamp','date','captured_at','created_at','modified_at','at','time','when','datetime'];
+const SINGULAR_TYPE = {
+  sovereigns:'sovereign', sovereign:'sovereign', warrants:'warrant', warrant:'warrant',
+  workers:'worker', worker:'worker', custodians:'custodian', archivists:'archivist',
+  domains:'domain', domain:'domain', claims:'claim', evidence:'evidence',
+  decisions:'decision', proposals:'proposal', implementations:'implementation',
+  questions:'question', risks:'risk', dependencies:'dependency', concepts:'concept',
+  events:'event', records:'ledger', ledger:'ledger'
+};
+
+const VIEW_DEFS = [
+  {id:'authority',  name:'Authority'},
+  {id:'knowledge',  name:'Knowledge / MKC'},
+  {id:'timeline',   name:'Timeline'},
+  {id:'relationship',name:'Relationship'},
+  {id:'dependency', name:'Dependency'},
+  {id:'domain',     name:'Domain'},
+  {id:'provenance', name:'Provenance'},
+  {id:'epistemic',  name:'Epistemic'}
+];
+
+const state = {
+  view:'authority', cluster:'domain', search:'', ledger:false,
+  selected:null, focusId:null, collapsed:new Set(), matches:null,
+  dirty:true, hoverId:null, draggingNode:null, panning:false
+};
+
+const graph = { nodes:new Map(), edges:[] };
+let nodeList = [];
+let idToIdx = new Map();
+let adjacency = new Map();
+let edgeKey = new Set();
+let autoId = 0;
+let parseGeneration = 0;
+
+const cam = {x:0, y:0, z:1};
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function normId(s){ return String(s).trim().toLowerCase().replace(/\s+/g,'_').slice(0,120); }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function debounce(fn,ms){ let t=null; return function(){ clearTimeout(t); const a=arguments; t=setTimeout(()=>fn.apply(null,a), ms); }; }
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+function canonicalType(t){
+  if(!t) return 'unknown';
+  const k = String(t).toLowerCase().replace(/\s+/g,'_');
+  if(TYPE_COLORS[k]) return k;
+  if(/sovereign|monarch|ruler|king|queen/.test(k)) return 'sovereign';
+  if(/warrant/.test(k)) return 'warrant';
+  if(/deed/.test(k)) return 'deed';
+  if(/custodian/.test(k)) return 'custodian';
+  if(/archivist/.test(k)) return 'archivist';
+  if(/worker|agent|bot|user|person/.test(k)) return 'worker';
+  if(/domain/.test(k)) return 'domain';
+  return 'unknown';
+}
+function inferType(label){
+  const s = String(label).toLowerCase();
+  if(/warrant/.test(s)) return 'warrant';
+  if(/\bdeed\b/.test(s)) return 'deed';
+  if(/set|collection|document|record set/.test(s)) return 'evidence';
+  return 'unknown';
+}
+function canonicalRelation(r){
+  if(!r) return 'relates_to';
+  const k = String(r).toLowerCase().trim().replace(/\s+/g,'_').replace(/-+/g,'_');
+  for(const [a,n] of VERB_ALIASES){ if(a.replace(/\s+/g,'_')===k) return n; }
+  if(k==='owned_by') return 'owns';
+  return k.slice(0,40);
+}
+function relationFromKey(key){
+  if(!key) return 'contains';
+  const k = String(key).toLowerCase();
+  if(SINGULAR_TYPE[k]) return 'contains';
+  return canonicalRelation(k);
+}
+function parseDateVal(v){
+  if(v==null || v==='') return null;
+  if(typeof v==='number') { if(v>1e12) return v; if(v>1e9) return v*1000; return null; }
+  const s = String(v).trim();
+  const t = Date.parse(s);
+  if(!isNaN(t)) return t;
+  const m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(m) return Date.parse(m[0]+'T00:00:00Z');
+  return null;
+}
+function pickDate(obj){
+  if(!obj || typeof obj!=='object') return null;
+  for(const k of DATE_KEYS){
+    if(obj[k]!=null){ const t=parseDateVal(obj[k]); if(t!=null) return t; }
+  }
+  return null;
+}
+
+function addNode(id, props){
+  let n = graph.nodes.get(id);
+  if(!n){
+    n = {id, type:'unknown', label:id, description:'', metadata:{}, status:null,
+         epistemic:null, lifecycle:null, importance:null, confidence:null,
+         ts:null, x:0, y:0, degree:0};
+    graph.nodes.set(id, n);
+  }
+  if(props){
+    for(const k of ['type','label','description','status','epistemic','lifecycle']){
+      if(props[k]!=null && props[k]!=='' && !(k==='type' && props[k]==='unknown' && n.type && n.type!=='unknown')) n[k] = props[k];
+    }
+    if(props.ts!=null) n.ts = props.ts;
+    if(props.importance!=null) n.importance = clamp(Number(props.importance)||0, 0, 1);
+    if(props.confidence!=null) n.confidence = clamp(Number(props.confidence)||0, 0, 1);
+    if(props.metadata) Object.assign(n.metadata, props.metadata);
+  }
+  if(n.status){
+    const sk = normId(n.status);
+    if(LIFECYCLE_SET.has(sk)) n.lifecycle = sk;
+    if(EPISTEMIC_SET.has(sk)) n.epistemic = sk;
+  }
+  if(n.epistemic==null && n.metadata.epistemic!=null){
+    const e = normId(n.metadata.epistemic);
+    if(EPISTEMIC_SET.has(e)) n.epistemic = e;
+  }
+  if(n.lifecycle==null && n.metadata.lifecycle!=null){
+    const l = normId(n.metadata.lifecycle);
+    if(LIFECYCLE_SET.has(l)) n.lifecycle = l;
+  }
+  if(n.ts==null) n.ts = pickDate(n.metadata);
+  return n;
+}
+function addEdge(s, t, relation, metadata){
+  if(s==null || t==null || s===t) return null;
+  const key = s+'|'+relation+'|'+t;
+  if(edgeKey.has(key)) return null;
+  edgeKey.add(key);
+  const e = {source:s, target:t, relation, metadata:metadata||{}};
+  graph.edges.push(e);
+  return e;
+}
+function ensureScalarNode(v, keyHint, parentId){
+  if(v==null || v==='') return null;
+  if(typeof v==='object') return graphFromAny(v, parentId, keyHint, 0);
+  const id = normId(v) || ('anon_'+(++autoId));
+  const type = keyHint ? (canonicalType(SINGULAR_TYPE[String(keyHint).toLowerCase()]||keyHint) ) : inferType(v);
+  addNode(id, {label:String(v), type: type!=='unknown'? type : inferType(v)});
+  if(parentId) addEdge(parentId, id, relationFromKey(keyHint));
+  return id;
+}
+function ensureEntity(v){
+  if(v==null) return null;
+  if(typeof v==='object'){
+    const id = graphFromAny(v, null, null, 0);
+    return id;
+  }
+  return ensureScalarNode(v, null, null);
+}
+
+function graphFromAny(data, parentId, keyHint, depth){
+  if(data==null || depth>10) return null;
+  if(Array.isArray(data)){
+    let last = null;
+    for(const it of data){ const r = graphFromAny(it, parentId, keyHint, depth+1); if(r) last=r; }
+    return last;
+  }
+  if(typeof data==='object'){
+    const s = data.source!=null?data.source:(data.from!=null?data.from:(data.src!=null?data.src:null));
+    const t = data.target!=null?data.target:(data.to!=null?data.to:(data.dst!=null?data.dst:null));
+    if(s!=null && t!=null && typeof s!=='object' && typeof t!=='object'){
+      const sid = ensureEntity(s), tid = ensureEntity(t);
+      const rel = canonicalRelation(data.relation!=null?data.relation:(data.label!=null?data.label:(data.rel!=null?data.rel:keyHint)));
+      const meta = {};
+      for(const [k,v] of Object.entries(data)){
+        if(['source','target','from','to','src','dst','relation','rel','label'].includes(k)) continue;
+        if(typeof v!=='object') meta[k]=v;
+      }
+      addEdge(sid, tid, rel==='relates_to'&&keyHint?canonicalRelation(keyHint):rel, meta);
+      return null;
+    }
+    if(data.nodes!=null || data.links!=null || data.edges!=null){
+      if(Array.isArray(data.nodes)) for(const x of data.nodes) graphFromAny(x, null, 'nodes', depth+1);
+      for(const ck of ['edges','links']){
+        if(Array.isArray(data[ck])) for(const x of data[ck]) graphFromAny(x, null, ck, depth+1);
+      }
+      for(const [k,v] of Object.entries(data)){
+        if(k==='nodes'||k==='edges'||k==='links') continue;
+        if(v!=null && typeof v==='object') graphFromAny(v, null, k, depth+1);
+      }
+      return null;
+    }
+    if(data.actor!=null && data.action!=null){
+      const aid = ensureEntity(data.actor);
+      const label = String(data.actor)+' '+String(data.action);
+      const id = 'ledger_'+normId(label)+'_'+(++autoId);
+      const meta = {};
+      for(const [k,v] of Object.entries(data)){ if(typeof v!=='object') meta[k]=v; }
+      addNode(id, {type:'ledger', label, metadata:meta, ts:pickDate(data)});
+      if(aid) addEdge(aid, id, String(data.action).toLowerCase().replace(/\s+/g,'_').slice(0,30)||'performed');
+      if(data.warrant!=null){
+        const wid = ensureEntity(data.warrant);
+        if(wid){ addNode(wid,{type:'warrant'}); addEdge(wid, id, 'authorizes'); }
+      }
+      return id;
+    }
+    const explicitId = data.id!=null?data.id:(data.Id!=null?data.Id:(data.ID!=null?data.ID:null));
+    const nameish = data.name!=null?data.name:(data.label!=null?data.label:(data.title!=null?data.title:null));
+    const id = explicitId!=null ? normId(explicitId) : (nameish!=null ? normId(nameish) : (parentId? parentId+'_'+normId(keyHint||'child') : 'root'));
+    let nid = id, bump = 1;
+    const wantNode = explicitId!=null || nameish!=null || Object.keys(data).length>0;
+    if(!wantNode) return null;
+    while(graph.nodes.has(nid) && graph.nodes.get(nid)._synthetic){ nid = id+'_'+(bump++); }
+    const typeHintKey = SINGULAR_TYPE[String(keyHint||'').toLowerCase()];
+    const type = canonicalType(data.type!=null?data.type:(data.kind!=null?data.kind:(data.role!=null?data.role:(data.category!=null?data.category:(typeHintKey||keyHint)))));
+    const label = String(nameish!=null?nameish:(explicitId!=null?explicitId:id));
+    const meta = {};
+    const childKeys = [];
+    for(const [k,v] of Object.entries(data)){
+      if(['id','Id','ID','name','label','title','type','kind','role','category'].includes(k)) continue;
+      if(v!=null && typeof v==='object') childKeys.push([k,v]);
+      else if(k==='epistemic'){ addNode(nid,{epistemic:normId(v)}); meta[k]=v; }
+      else if(k==='lifecycle' || k==='status'){ addNode(nid,{status:normId(v)}); meta[k]=v; }
+      else if(k==='confidence'){ addNode(nid,{confidence:Number(v)}); meta[k]=v; }
+      else if(k==='importance'){ addNode(nid,{importance:Number(v)}); meta[k]=v; }
+      else if(DATE_KEYS.includes(k)){ meta[k]=v; }
+      else if(typeof v==='string' && v && canonicalRelation(k)!=='relates_to' && !MKC_ATTRS.has(k) && !SINGULAR_TYPE[String(k).toLowerCase()]){
+        ensureScalarNode(v, k, nid);
+        meta[k]=v;
+      }
+      else meta[k]=v;
+    }
+    addNode(nid, {label, type, metadata:meta, ts:pickDate(data), description: typeof data.description==='string'?data.description:''});
+    graph.nodes.get(nid)._synthetic = explicitId==null && nameish==null;
+    if(parentId && parentId!==nid) addEdge(parentId, nid, relationFromKey(keyHint));
+    for(const [k,v] of childKeys) graphFromAny(v, nid, k, depth+1);
+    return nid;
+  }
+  return ensureScalarNode(data, keyHint, parentId);
+}
+
+function auctorToGraph(data){
+  const sovKey = Object.keys(data).find(k=>/sovereign/i.test(k));
+  if(!sovKey) return false;
+  const sovId = ensureScalarNode(data[sovKey], 'sovereign', null);
+  addNode(sovId, {type:'sovereign'});
+  const warKey = Object.keys(data).find(k=>/warrant/i.test(k));
+  const warIds = [];
+  if(warKey){
+    const arr = Array.isArray(data[warKey])?data[warKey]:[data[warKey]];
+    for(const w of arr){
+      const wid = ensureScalarNode(typeof w==='object' ? (w.name||w.id||JSON.stringify(w)) : w, 'warrant', null);
+      addNode(wid, {type:'warrant'});
+      if(typeof w==='object' && w) for(const [k,v] of Object.entries(w)){ if(typeof v!=='object' && k!=='name' && k!=='id') addNode(wid,{metadata:{[k]:v}}); }
+      if(sovId) addEdge(sovId, wid, 'grants');
+      warIds.push(wid);
+    }
+  }
+  const wkKey = Object.keys(data).find(k=>/worker/i.test(k));
+  if(wkKey){
+    const arr = Array.isArray(data[wkKey])?data[wkKey]:[data[wkKey]];
+    for(const w of arr){
+      let wid, wmeta = null;
+      if(typeof w==='object' && w){ wid = ensureScalarNode(w.name||w.id, 'worker', null); wmeta=w; }
+      else { wid = ensureScalarNode(w, 'worker', null); }
+      addNode(wid, {type:'worker'});
+      if(wmeta){
+        for(const [k,v] of Object.entries(wmeta)){
+          if(k==='name'||k==='id') continue;
+          if(typeof v==='string' && /warrant/.test(k)){ const r=ensureEntity(v); if(r) addEdge(r, wid, 'authorizes'); }
+          else if(typeof v!=='object') addNode(wid,{metadata:{[k]:v}});
+        }
+      }
+      if(warIds.length===1) addEdge(warIds[0], wid, 'delegates');
+      else if(sovId && !warIds.length) addEdge(sovId, wid, 'delegates');
+    }
+  }
+  const domKey = Object.keys(data).find(k=>/domain/i.test(k));
+  if(domKey){
+    const arr = Array.isArray(data[domKey])?data[domKey]:[data[domKey]];
+    for(const d of arr){
+      const did = typeof d==='object' ? graphFromAny(d, null, 'domains', 0) : ensureScalarNode(d, 'domain', null);
+      addNode(did, {type:'domain'});
+      if(sovId) addEdge(sovId, did, 'owns');
+    }
+  }
+  for(const [k,v] of Object.entries(data)){
+    if([sovKey,warKey,wkKey,domKey].includes(k)) continue;
+    graphFromAny(v, sovId, k, 1);
+  }
+  return true;
+}
+
+function parseYAML(text){
+  const lines = [];
+  for(const raw of String(text).split(/\r?\n/)){
+    if(/^\s*(---|\.\.\.)\s*$/.test(raw)) continue;
+    let s = raw.replace(/(^|\s)#.*$/, '$1');
+    if(!s.trim()) continue;
+    const indent = s.match(/^ */)[0].length;
+    lines.push({indent, text:s.trim()});
+  }
+  if(!lines.length) return null;
+  function scalar(v){
+    v = v.trim();
+    if((v.startsWith('"')&&v.endsWith('"')) || (v.startsWith("'")&&v.endsWith("'"))) return v.slice(1,-1);
+    if(/^\[.*\]$/.test(v)){
+      return v.slice(1,-1).split(',').map(x=>scalar(x)).filter(x=>x!=='');
+    }
+    if(/^\{.*\}$/.test(v)){
+      const o={};
+      for(const part of v.slice(1,-1).split(',')){
+        const i=part.indexOf(':');
+        if(i>0) o[part.slice(0,i).trim()] = scalar(part.slice(i+1));
+      }
+      return o;
+    }
+    if(/^(true|yes)$/i.test(v)) return true;
+    if(/^(false|no)$/i.test(v)) return false;
+    if(/^(null|~|none)$/i.test(v)) return null;
+    if(/^-?\d+(\.\d+)?$/.test(v)) return Number(v);
+    return v;
+  }
+  function parseBlock(i, ind){
+    if(i>=lines.length || lines[i].indent<ind) return [null,i];
+    const isList = lines[i].text==='-' || lines[i].text.startsWith('- ');
+    if(isList){
+      const arr=[];
+      while(i<lines.length && lines[i].indent===ind && (lines[i].text==='-'||lines[i].text.startsWith('- '))){
+        const rest = lines[i].text==='-' ? '' : lines[i].text.slice(1).trim();
+        if(rest===''){
+          const [v,ni] = (i+1<lines.length && lines[i+1].indent>ind) ? parseBlock(i+1, lines[i+1].indent) : [null,i+1];
+          arr.push(v); i=ni;
+        } else if(/^[^:\s[\]{}"'][^:]*:(\s|$)/.test(rest) && !/^\[[^\]]*\]$/.test(rest)){
+          lines[i] = {indent:ind+2, text:rest};
+          const [v,ni] = parseBlock(i, ind+2);
+          arr.push(v); i=ni;
+        } else {
+          arr.push(scalar(rest)); i++;
+        }
+      }
+      return [arr,i];
+    }
+    if(!/^([^:]+):\s*(.*)$/.test(lines[i].text)){
+      return [scalar(lines[i].text), i+1];
+    }
+    const map={};
+    while(i<lines.length && lines[i].indent===ind){
+      const m = lines[i].text.match(/^([^:]+):\s*(.*)$/);
+      if(!m){ i++; continue; }
+      const key = m[1].trim().replace(/^["']|["']$/g,'');
+      const val = m[2].trim();
+      if(val===''){
+        if(i+1<lines.length && lines[i+1].indent>ind){
+          const [v,ni] = parseBlock(i+1, lines[i+1].indent);
+          map[key]=v; i=ni;
+        } else { map[key]=null; i++; }
+      } else { map[key]=scalar(val); i++; }
+    }
+    return [map,i];
+  }
+  const [out] = parseBlock(0, lines[0].indent);
+  return out;
+}
+
+function parseMermaid(text){
+  const labels = new Map();
+  for(const raw of String(text).split(/\r?\n/)){
+    let line = raw.trim();
+    if(!line || line.startsWith('%%')) continue;
+    if(/^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|mindmap|timeline|subgraph|end|participant|note over|autonumber|direction)\b/i.test(line)) continue;
+    line = line.replace(/([\w."'\-]+)\s*[\[\(\{]([^\]\)\}]*)[\]\)}]/g, (mm,id,label)=>{ labels.set(id, (label||id).trim()); return id; });
+    const m = line.match(/^([\w."'\-]+)\s*(-->|---|-\.->|==>|~-->|-\.-)\s*(?:\|([^|]*)\|\s*)?([\w."'\-]+)/);
+    if(m){
+      if(!labels.has(m[1])) labels.set(m[1], m[1]);
+      if(!labels.has(m[4])) labels.set(m[4], m[4]);
+      const rel = m[3] ? canonicalRelation(m[3]) : 'relates_to';
+      addEdge(normId(m[1]), normId(m[4]), rel);
+    }
+  }
+  for(const [id,label] of labels){
+    addNode(normId(id), {label, type:inferType(label)});
+  }
+  return labels.size>0 || graph.edges.length>0;
+}
+
+function parseMKC(text){
+  let last = null;
+  const created = [];
+  for(const raw of String(text).split(/\r?\n/)){
+    const line = raw.trim();
+    if(!line) continue;
+    const m = line.match(/^[-*]?\s*(?:\[)?([A-Za-z_ ]+?)(?:\])?\s*:\s*(.+)$/);
+    if(m){
+      const key = normId(m[1]);
+      const val = m[2].trim();
+      if(MKC_TYPES.has(key)){
+        const id = 'mkc_'+key+'_'+normId(val).slice(0,60);
+        last = addNode(id, {type:key==='witness'||key==='ledger'?'ledger':key, label:val});
+        created.push(last);
+        continue;
+      }
+      if(MKC_ATTRS.has(key) && last){
+        if(key==='confidence') last.confidence = Number(val)||last.confidence;
+        else if(key==='importance') last.importance = Number(val)||last.importance;
+        else if(key==='epistemic'||key==='lifecycle'||key==='status') addNode(last.id,{status:normId(val)});
+        else if(key==='id') {} 
+        else if(DATE_KEYS.includes(key)){ last.metadata[key]=val; last.ts = parseDateVal(val)||last.ts; }
+        else last.metadata[key]=val;
+        continue;
+      }
+      if(nlSentence(line)) continue;
+      last = addNode('note_'+normId(line).slice(0,60), {label:val, type:'unknown', metadata:{[key]:val}});
+      created.push(last);
+      continue;
+    }
+    const rel = extractRelation(line);
+    if(rel){
+      nlApply(rel);
+      continue;
+    }
+    if(last){
+      last.description = (last.description? last.description+' ' : '')+line;
+    } else {
+      addNode('txt_'+normId(line).slice(0,60), {label:line.replace(/[.]+$/,'')});
+    }
+  }
+  return created.length>0;
+}
+
+function extractRelation(sent){
+  const s = String(sent).replace(/\s+/g,' ').trim().replace(/[.!?]+$/,'');
+  if(!s) return null;
+  let best = null;
+  for(const [alias,norm] of VERB_ALIASES){
+    let idx = -1;
+    const re = new RegExp('(^|\\s)'+alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$)','i');
+    const m = s.match(re);
+    if(m){ idx = m.index + m[1].length; }
+    else continue;
+    if(idx<=0) continue;
+    const subject = s.slice(0,idx).trim();
+    const object = s.slice(idx+alias.length).trim();
+    if(!subject || !object) continue;
+    if(!best || alias.length>best.alias.length) best = {alias, norm, subject, object, full:s};
+  }
+  if(!best) return null;
+  let obj = best.object, warrant = null;
+  if(['delegates','grants'].includes(best.norm)){
+    const tm = obj.match(/^(.*?)\s+to\s+([A-Za-z0-9_\- .'"]+)$/i);
+    if(tm){ warrant = tm[1]; obj = tm[2]; }
+  }
+  return {relation:best.norm, subject:best.subject, object:obj, warrant};
+}
+function nlApply(rel){
+  const sid = normId(rel.subject);
+  const tid = normId(rel.object);
+  const ex = graph.nodes.get(sid);
+  const stype = (ex && ex.type!=='unknown') ? ex.type : inferType(rel.subject);
+  addNode(sid, {label:rel.subject, type:stype});
+  const et = graph.nodes.get(tid);
+  const ttype = (et && et.type!=='unknown') ? et.type : inferType(rel.object);
+  addNode(tid, {label:rel.object, type:ttype});
+  if(rel.warrant){
+    const wid = normId(rel.warrant);
+    addNode(wid, {label:rel.warrant, type:'warrant'});
+    addEdge(wid, tid, 'authorizes');
+    addEdge(sid, tid, rel.relation, {warrant:rel.warrant});
+  } else {
+    addEdge(sid, tid, rel.relation);
+  }
+  return true;
+}
+function nlSentence(sent){
+  const rel = extractRelation(sent);
+  if(rel) return nlApply(rel);
+  const s = String(sent).replace(/[.!]+$/,'').trim();
+  if(s && s.split(/\s+/).length<=8 && /^[A-Za-z0-9_\- ,.'"()]+$/.test(s)){
+    addNode(normId(s), {label:s, type:inferType(s)});
+    return true;
+  }
+  return false;
+}
+function parseNL(text){
+  let any = false;
+  for(const line of String(text).split(/\r?\n/)){
+    const t = line.trim();
+    if(!t || /^#/.test(t) || /^[-*+]\s*$/.test(t)) continue;
+    const clean = t.replace(/^#{1,6}\s*/,'').replace(/^[-*+]\s+/,'').replace(/^>\s?/,'').trim();
+    for(const sent of clean.split(/(?<=[.!?])\s+/)){
+      if(sent.trim() && nlSentence(sent)) any = true;
+    }
+  }
+  return any;
+}
+
+function detectBlock(text){
+  const t = String(text).trim();
+  if(!t) return 'empty';
+  if(/^[\[{]/.test(t)){
+    try { JSON.parse(t); return 'json'; } catch(e){}
+  }
+  if(/(-->)|(-\.->)|(==>)|(~-->)|^(graph|flowchart|sequenceDiagram)\b/im.test(t) && !/:\s*\S/.test(t.split('\n')[0])) return 'mermaid';
+  if(/^\s*(?:\[)?(claim|evidence|decision|proposal|implementation|question|risk|dependency|concept|witness|ledger|event|epistemic|lifecycle|confidence|importance)\]?\s*:[ \t]*\S/im.test(t)) return 'mkc';
+  const first = t.split(/\r?\n/).find(l=>l.trim());
+  if(first && (/^[\w."'-]+\s*:(\s|$)/.test(first) || /^-\s+[\w."'-]+\s*:/.test(first)) && !/\b(owns|delegates|delegated|received|archived|observes|verifies)\b/i.test(first)){
+    let colonLines = 0;
+    for(const l of t.split(/\r?\n/)) if(/^\s*[\w."'-]+\s*:(\s|$)/.test(l) || /^\s*-\s/.test(l)) colonLines++;
+    if(colonLines >= Math.max(1, t.split(/\r?\n/).filter(l=>l.trim()).length * 0.5)) return 'yaml';
+  }
+  return 'nl';
+}
+
+function splitBlocks(text){
+  return String(text).split(/\n\s*\n/).map(b=>b.trim()).filter(b=>b);
+}
+function parseInput(text){
+  graph.nodes.clear(); graph.edges = []; edgeKey.clear(); autoId = 0;
+  const formats = new Set();
+  const t = String(text);
+  const segments = [];
+  if(/```/.test(t)){
+    const re = /```([\w-]*)\r?\n([\s\S]*?)```/g;
+    let lastIdx = 0, m;
+    while((m = re.exec(t))){
+      for(const b of splitBlocks(t.slice(lastIdx, m.index))) segments.push({lang:null, text:b});
+      segments.push({lang:(m[1]||'').toLowerCase(), text:m[2]});
+      lastIdx = re.lastIndex;
+    }
+    for(const b of splitBlocks(t.slice(lastIdx))) segments.push({lang:null, text:b});
+  } else {
+    for(const b of splitBlocks(t)) segments.push({lang:null, text:b});
+  }
+  const typed = [];
+  for(const seg of segments){
+    let fmt;
+    if(seg.lang){
+      if(seg.lang==='json') fmt='json';
+      else if(seg.lang==='yaml'||seg.lang==='yml') fmt='yaml';
+      else if(seg.lang==='mermaid') fmt='mermaid';
+      else if(seg.lang==='mkc') fmt='mkc';
+      else if(['text','plain','txt','md','markdown',''].includes(seg.lang)) fmt='nl';
+      else fmt=detectBlock(seg.text);
+    } else {
+      fmt = detectBlock(seg.text);
+    }
+    if(fmt==='empty') continue;
+    if(typed.length && typed[typed.length-1].fmt===fmt && fmt!=='json'){
+      typed[typed.length-1].text += '\n'+seg.text;
+    } else {
+      typed.push({fmt, text:seg.text});
+    }
+  }
+  for(const seg of typed){
+    formats.add(seg.fmt);
+    try{
+      switch(seg.fmt){
+        case 'json': {
+          const data = JSON.parse(seg.text);
+          graphFromAny(data, null, null, 0);
+          break;
+        }
+        case 'yaml': {
+          const data = parseYAML(seg.text);
+          if(data && typeof data==='object' && !Array.isArray(data) && Object.keys(data).some(k=>/sovereign/i.test(k))) auctorToGraph(data);
+          else if(data!=null) graphFromAny(data, null, null, 0);
+          break;
+        }
+        case 'mermaid': parseMermaid(seg.text); break;
+        case 'mkc': parseMKC(seg.text); break;
+        default: parseNL(seg.text);
+      }
+    }catch(err){
+      parseInput._err = String(err && err.message || err);
+    }
+  }
+  for(const n of graph.nodes.values()){
+    if(n.type==='unknown') n.type = inferType(n.label);
+    if(n.ts==null && n.label){ 
+      const m = n.label.match(/\d{4}-\d{2}-\d{2}/);
+      if(m) n.ts = parseDateVal(m[0]);
+    }
+  }
+  return {formats:[...formats]};
+}
+
+function buildIndexes(){
+  nodeList = [...graph.nodes.values()];
+  idToIdx = new Map(nodeList.map((n,i)=>[n.id,i]));
+  adjacency = new Map(nodeList.map(n=>[n.id,[]]));
+  for(const e of graph.edges){
+    if(graph.nodes.has(e.source)) graph.nodes.get(e.source).degree++;
+    if(graph.nodes.has(e.target)) graph.nodes.get(e.target).degree++;
+    if(adjacency.has(e.source)) adjacency.get(e.source).push({dir:1, other:e.target, rel:e.relation, e});
+    if(adjacency.has(e.target)) adjacency.get(e.target).push({dir:-1, other:e.source, rel:e.relation, e});
+  }
+}
+
+function domainOf(n){
+  for(const a of (adjacency.get(n.id)||[])){
+    if(a.dir===-1 && ['belongs_to','contains','owns'].includes(a.rel)){
+      const other = graph.nodes.get(a.other);
+      if(other && other.type==='domain') return a.other;
+    }
+  }
+  if(n.metadata && n.metadata.domain) return normId(n.metadata.domain);
+  if(n.type==='domain') return n.id;
+  return '_none';
+}
+function computeClusters(strategy){
+  const clusters = new Map();
+  const assign = (id, key)=>{ clusters.set(id, key); };
+  if(strategy==='density'){
+    const parent = new Map(nodeList.map(n=>[n.id,n.id]));
+    const find = x => { while(parent.get(x)!==x){ parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+    for(const e of graph.edges){
+      if(!parent.has(e.source)||!parent.has(e.target)) continue;
+      const a=find(e.source), b=find(e.target);
+      if(a!==b) parent.set(a,b);
+    }
+    for(const n of nodeList) assign(n.id, find(n.id));
+  } else if(strategy==='domain'){
+    for(const n of nodeList) assign(n.id, domainOf(n));
+  } else if(strategy==='status'){
+    for(const n of nodeList) assign(n.id, n.lifecycle || n.epistemic || '_unstatused');
+  } else if(strategy==='authority'){
+    for(const n of nodeList){
+      let cur = n.id, root = cur, hops = 0;
+      const seen = new Set([cur]);
+      while(hops++ < 24){
+        let up = null;
+        for(const a of (adjacency.get(cur)||[])){
+          if(a.dir===-1 && ['grants','authorizes','delegates','owns'].includes(a.rel) && !seen.has(a.other)){ up=a.other; break; }
+          if(a.dir===1 && a.rel==='received' && !seen.has(a.other)){ up=a.other; break; }
+        }
+        if(!up) break;
+        seen.add(up); cur = up;
+      }
+      root = cur;
+      assign(n.id, root);
+    }
+  } else {
+    for(const n of nodeList) assign(n.id, normId(n.metadata.origin || n.epistemic || 'unknown_provenance'));
+  }
+  for(const n of nodeList) n.cluster = clusters.get(n.id) || '_none';
+  const keys = [...new Set(nodeList.map(n=>n.cluster))];
+  clusterCenters.clear();
+  const R = 90 + 130*Math.sqrt(keys.length);
+  keys.forEach((k,i)=>{
+    const a = (i/keys.length)*Math.PI*2;
+    clusterCenters.set(k, {x:Math.cos(a)*R, y:Math.sin(a)*R});
+  });
+  return keys;
+}
+const clusterCenters = new Map();
+
+function layoutForceInit(){
+  for(const n of nodeList){
+    const c = clusterCenters.get(n.cluster) || {x:0,y:0};
+    const a = Math.random()*Math.PI*2, r = 20 + Math.random()*70;
+    n.x = c.x + Math.cos(a)*r; n.y = c.y + Math.sin(a)*r;
+  }
+}
+function layoutTimeline(){
+  const dated = nodeList.filter(n=>n.ts!=null).sort((a,b)=>a.ts-b.ts);
+  const undated = nodeList.filter(n=>n.ts==null);
+  if(!dated.length){ fitView(); return; }
+  const t0 = dated[0].ts, t1 = dated[dated.length-1].ts || t0+1;
+  const span = Math.max(1, t1-t0);
+  const W = Math.max(900, dated.length*14);
+  const laneMap = new Map();
+  let laneCount = 0;
+  for(const n of dated){
+    if(!laneMap.has(n.cluster)) laneMap.set(n.cluster, laneCount++ % 26);
+  }
+  dated.forEach((n,i)=>{
+    n.x = -W/2 + (i/(Math.max(1,dated.length-1)))*W;
+    n.y = 90 + laneMap.get(n.cluster)*46 + (i%3)*4;
+  });
+  undated.forEach((n,i)=>{
+    n.x = -W/2 + ((i+0.5)/Math.max(1,undated.length))*W;
+    n.y = 90 + laneCount*46 + 70;
+  });
+  timelineRange = {t0,t1,W};
+  fitView();
+}
+let timelineRange = null;
+function layoutLayered(){
+  const depth = new Map(nodeList.map(n=>[n.id,0]));
+  for(let pass=0; pass<60; pass++){
+    let changed = false;
+    for(const e of graph.edges){
+      if(!['depends_on','requires'].includes(e.relation)) continue;
+      if(!depth.has(e.source) || !depth.has(e.target)) continue;
+      const want = depth.get(e.source)+1;
+      if(want > depth.get(e.target) && want < 200){ depth.set(e.target, want); changed = true; }
+    }
+    if(!changed) break;
+  }
+  const byDepth = new Map();
+  for(const n of nodeList){
+    const d = Math.min(depth.get(n.id)||0, 40);
+    if(!byDepth.has(d)) byDepth.set(d, []);
+    byDepth.get(d).push(n);
+  }
+  const maxD = Math.max(0, ...byDepth.keys());
+  for(const [d,arr] of byDepth){
+    arr.sort((a,b)=> (a.cluster>b.cluster?1:a.cluster<b.cluster?-1:0));
+    arr.forEach((n,i)=>{
+      n.y = (maxD - d)*110 - (maxD*110)/2;
+      n.x = (i - (arr.length-1)/2)*95;
+    });
+  }
+  fitView();
+}
+function applyLayoutForView(){
+  if(state.view==='timeline'){ physStop(); layoutTimeline(); }
+  else if(state.view==='dependency'){ physStop(); layoutLayered(); }
+  else { physPositionsFromNodes(); physKick(); }
+  state.dirty = true;
+}
+
+const PHYSICS_SRC = String.raw`
+'use strict';
+var PX,PY,VX,VY,EA,EC=0,N=0,CTX,CTY,CW,PINARR,timer=null,ticks=0,gen=0;
+function clampN(v){ return v>60?60:(v<-60?-60:v); }
+function step(){
+  var i,j,d2,d,f,fx,fy,dx,dy;
+  var R=110,R2=R*R,cellMap={},cs=R,gx,gy,key,ck;
+  for(i=0;i<N;i++){
+    gx=Math.floor(PX[i]/cs); gy=Math.floor(PY[i]/cs);
+    key=gx+':'+gy;
+    if(cellMap[key]) cellMap[key].push(i); else cellMap[key]=[i];
+  }
+  var dirs=[[0,0],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+  for(ck in cellMap){
+    var parts=ck.split(':'), cx=+parts[0], cy=+parts[1];
+    var A=cellMap[ck];
+    if(!A.length) continue;
+    for(var di=0; di<9; di++){
+      var B=cellMap[(cx+dirs[di][0])+':'+(cy+dirs[di][1])];
+      if(!B) continue;
+      var same=(di===0);
+      for(i=0;i<A.length;i++){
+        var ai=A[i], start=same? i+1 : 0;
+        for(j=start;j<B.length;j++){
+          var bi=B[j];
+          dx=PX[ai]-PX[bi]; dy=PY[ai]-PY[bi];
+          d2=dx*dx+dy*dy+0.01;
+          if(d2<R2*4){
+            d=Math.sqrt(d2);
+            f=2600/d2;
+            fx=dx/d*f; fy=dy/d*f;
+            VX[ai]+=fx; VY[ai]+=fy; VX[bi]-=fx; VY[bi]-=fy;
+          }
+        }
+      }
+    }
+  }
+  for(i=0;i<EC;i++){
+    var a=EA[i*2], b=EA[i*2+1];
+    dx=PX[b]-PX[a]; dy=PY[b]-PY[a];
+    d=Math.sqrt(dx*dx+dy*dy)+0.01;
+    f=(d-72)*0.018;
+    fx=dx/d*f; fy=dy/d*f;
+    VX[a]+=fx; VY[a]+=fy; VX[b]-=fx; VY[b]-=fy;
+  }
+  var energy=0;
+  for(i=0;i<N;i++){
+    if(CTX){ VX[i]+=(CTX[i]-PX[i])*CW[i]; VY[i]+=(CTY[i]-PY[i])*CW[i]; }
+    VX[i]-=PX[i]*0.0012; VY[i]-=PY[i]*0.0012;
+    if(PINARR && PINARR[i]){ VX[i]=0; VY[i]=0; continue; }
+    VX[i]*=0.86; VY[i]*=0.86;
+    VX[i]=clampN(VX[i]); VY[i]=clampN(VY[i]);
+    PX[i]+=VX[i]; PY[i]+=VY[i];
+    energy+=VX[i]*VX[i]+VY[i]*VY[i];
+  }
+  return energy;
+}
+self.onmessage=function(e){
+  var m=e.data;
+  if(m.type==='init'){
+    gen=m.gen; N=m.n; ticks=0;
+    PX=new Float64Array(m.positions); PY=new Float64Array(N); VX=new Float64Array(N); VY=new Float64Array(N);
+    for(var i=0;i<N;i++){ PY[i]=PX[i*2+1]; PX[i]=PX[i*2]; }
+    PINARR=new Uint8Array(N);
+    EA=new Int32Array(m.edges||new ArrayBuffer(0));
+    EC=EA.length/2;
+    CTX=null; CTY=null; CW=null;
+    if(timer) clearInterval(timer);
+    timer=setInterval(function(){
+      if(gen!==m.gen) { clearInterval(timer); return; }
+      var energy=0;
+      for(var s=0;s<2;s++) energy=step();
+      ticks++;
+      var done=(ticks>1500)||(ticks>120&&energy<N*0.4);
+      self.postMessage({type:'pos', gen:m.gen, px:PX.slice().buffer, py:PY.slice().buffer, done:done});
+      if(done){ clearInterval(timer); timer=null; }
+    }, 30);
+  } else if(m.type==='positions'){
+    if(N!==m.n || !PX) return;
+    var p=new Float64Array(m.positions);
+    for(var i=0;i<N;i++){ PX[i]=p[i*2]; PY[i]=p[i*2+1]; VX[i]=0; VY[i]=0; }
+  } else if(m.type==='clusters'){
+    if(N!==m.n) return;
+    CTX=new Float64Array(m.cx); CTY=new Float64Array(m.cy); CW=new Float64Array(m.w);
+  } else if(m.type==='pin'){
+    if(!PX || m.i>=N) return;
+    PX[m.i]=m.x; PY[m.i]=m.y;
+    PINARR[m.i]=m.on?1:0;
+  } else if(m.type==='kick'){
+    ticks=0;
+    if(!timer && N>0){
+      timer=setInterval(function(){
+        var energy=0;
+        for(var s=0;s<2;s++) energy=step();
+        ticks++;
+        var done=(ticks>1500)||(ticks>120&&energy<N*0.4);
+        self.postMessage({type:'pos', gen:-1, px:PX.slice().buffer, py:PY.slice().buffer, done:done});
+        if(done){ clearInterval(timer); timer=null; }
+      }, 30);
+    }
+  } else if(m.type==='stop'){
+    if(timer){ clearInterval(timer); timer=null; }
+  }
+};
+`;
+let phys = null;
+let physGen = 0;
+function makeWorker(src){
+  try{
+    const url = URL.createObjectURL(new Blob([src], {type:'application/javascript'}));
+    return new Worker(url);
+  }catch(err){
+    const w = {onmessage:null, postMessage(m){ queueMicrotask(()=>shim.onmessage && shim.onmessage({data:m})); }};
+    const shim = {onmessage:null, postMessage(m){ queueMicrotask(()=>w.onmessage && w.onmessage({data:m})); }};
+    try{ new Function('self', src)(shim); }catch(e2){ return null; }
+    return w;
+  }
+}
+function initPhysics(){
+  physGen++;
+  if(phys) phys.postMessage({type:'stop'});
+  if(!nodeList.length) return;
+  if(!phys) phys = makeWorker(PHYSICS_SRC);
+  if(!phys) return;
+  const pos = new Float64Array(nodeList.length*2);
+  nodeList.forEach((n,i)=>{ pos[i*2]=n.x; pos[i*2+1]=n.y; });
+  const edges = new Int32Array(graph.edges.length*2);
+  graph.edges.forEach((e,i)=>{
+    edges[i*2] = idToIdx.get(e.source) != null ? idToIdx.get(e.source) : 0;
+    edges[i*2+1] = idToIdx.get(e.target) != null ? idToIdx.get(e.target) : 0;
+  });
+  const gen = physGen;
+  phys.onmessage = (ev)=>{
+    const m = ev.data;
+    if(m.type!=='pos') return;
+    if(m.gen !== gen && m.gen !== -1) return;
+    const px = new Float64Array(m.px), py = new Float64Array(m.py);
+    for(let i=0;i<nodeList.length && i<px.length;i++){
+      if(state.draggingNode && state.draggingNode.idx===i) continue;
+      nodeList[i].x = px[i]; nodeList[i].y = py[i];
+    }
+    state.dirty = true;
+  };
+  phys.postMessage({type:'init', gen, n:nodeList.length, positions:pos.buffer, edges:edges.buffer}, [pos.buffer, edges.buffer]);
+  physClusterTargets();
+}
+function physClusterTargets(){
+  if(!phys || !nodeList.length) return;
+  const n = nodeList.length;
+  const cx = new Float64Array(n), cy = new Float64Array(n), w = new Float64Array(n);
+  nodeList.forEach((nd,i)=>{
+    const c = clusterCenters.get(nd.cluster) || {x:0,y:0};
+    cx[i]=c.x; cy[i]=c.y; w[i]=0.05;
+  });
+  phys.postMessage({type:'clusters', n, cx:cx.buffer, cy:cy.buffer, w:w.buffer}, [cx.buffer, cy.buffer, w.buffer]);
+}
+function physPositionsFromNodes(){
+  if(!phys || !nodeList.length) return;
+  const pos = new Float64Array(nodeList.length*2);
+  nodeList.forEach((nd,i)=>{ pos[i*2]=nd.x; pos[i*2+1]=nd.y; });
+  phys.postMessage({type:'positions', n:nodeList.length, positions:pos.buffer}, [pos.buffer]);
+}
+function physKick(){ if(phys) phys.postMessage({type:'kick'}); }
+function physStop(){ if(phys) phys.postMessage({type:'stop'}); }
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let dpr = Math.max(1, window.devicePixelRatio||1);
+function resizeCanvas(){
+  const wrap = document.getElementById('vizWrap');
+  dpr = Math.max(1, window.devicePixelRatio||1);
+  canvas.width = Math.max(1, Math.floor(wrap.clientWidth*dpr));
+  canvas.height = Math.max(1, Math.floor(wrap.clientHeight*dpr));
+  state.dirty = true;
+}
+new ResizeObserver(resizeCanvas).observe(document.getElementById('vizWrap'));
+
+function toWorld(sx,sy){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  return {x:(sx-w/2)/cam.z + cam.x, y:(sy-h/2)/cam.z + cam.y};
+}
+function toScreen(wx,wy){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  return {x:(wx-cam.x)*cam.z + w/2, y:(wy-cam.y)*cam.z + h/2};
+}
+function nodeRadius(n){
+  const base = 5.5 + (n.importance!=null? n.importance*7 : 0) + Math.min(6, Math.log2(1+n.degree)*1.6);
+  return base;
+}
+function nodeColor(n){
+  if(state.view==='authority'){
+    return TYPE_COLORS[n.type] || TYPE_COLORS.unknown;
+  }
+  if(state.view==='knowledge'){
+    return TYPE_COLORS[n.type] || TYPE_COLORS.unknown;
+  }
+  if(state.view==='epistemic' || state.view==='provenance'){
+    return EPISTEMIC_COLORS[n.epistemic||'unknown'] || EPISTEMIC_COLORS.unknown;
+  }
+  if(state.view==='dependency'){
+    const hue = (hashStr(n.cluster||n.id)*37)%360;
+    return 'hsl('+hue+' 60% 62%)';
+  }
+  const hue = (hashStr(n.cluster||n.id)*37)%360;
+  return 'hsl('+hue+' 55% 60%)';
+}
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))|0; } return Math.abs(h); }
+function edgeAlpha(e){
+  const emph = viewEmphasized(e);
+  if(emph) return 0.85;
+  if(state.view==='relationship') return 0.5;
+  return 0.22;
+}
+function edgeColor(e){
+  if(viewEmphasized(e) && REL_COLORS[e.relation]) return REL_COLORS[e.relation];
+  return '#3a4658';
+}
+function viewEmphasized(e){
+  const r = e.relation;
+  switch(state.view){
+    case 'authority': return ['grants','authorizes','delegates','owns','received'].includes(r);
+    case 'knowledge': return ['supports','verifies','contradicts','proposes','decides','implements'].includes(r);
+    case 'dependency': return ['depends_on','requires','implements','derives_from'].includes(r);
+    case 'provenance': return ['supports','verifies','derives_from','supersedes','references','archives'].includes(r);
+    case 'epistemic': return ['supports','verifies','contradicts'].includes(r);
+    case 'domain': return ['belongs_to','contains','owns'].includes(r);
+    default: return false;
+  }
+}
+function nodeVisible(n){
+  if(state.collapsed.has(n.cluster)) return false;
+  if(state.ledger){
+    if(n.type!=='ledger' && !(adjacency.get(n.id)||[]).some(a=>graph.nodes.get(a.other) && graph.nodes.get(a.other).type==='ledger')) return false;
+  }
+  return true;
+}
+function nodeAlpha(n){
+  let a = 1;
+  if(state.focusId && state.focusId!==n.id && !focusSet.has(n.id)) a = Math.min(a, 0.08);
+  if(state.matches){
+    if(state.matches.has(n.id)) a = Math.max(a, 1);
+    else a = Math.min(a, 0.15);
+  }
+  if(state.view==='epistemic' && (n.epistemic||'unknown')==='unknown') a = Math.min(a, 0.35);
+  if(n.lifecycle==='archived') a = Math.min(a, 0.55);
+  return a;
+}
+
+function render(){
+  requestAnimationFrame(render);
+  if(!state.dirty && !animActive()) return;
+  state.dirty = false;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#0b0e14';
+  ctx.fillRect(0,0,w,h);
+  const now = performance.now();
+  const visible = new Set();
+  for(const n of nodeList){
+    if(!nodeVisible(n)) continue;
+    const s = toScreen(n.x, n.y);
+    const r = nodeRadius(n)*cam.z;
+    if(s.x>-r-60 && s.x<w+r+60 && s.y>-r-60 && s.y<h+r+60) visible.add(n.id);
+  }
+  if(state.view==='domain') drawContainers(visible);
+  if(state.view==='timeline') drawTimelineAxis(w,h);
+  ctx.lineWidth = 1;
+  for(const e of graph.edges){
+    if(!visible.has(e.source) || !visible.has(e.target)) continue;
+    const a = graph.nodes.get(e.source), b = graph.nodes.get(e.target);
+    const sa = toScreen(a.x,a.y), sb = toScreen(b.x,b.y);
+    const al = edgeAlpha(e) * Math.min(nodeAlpha(a), nodeAlpha(b)) * (a._inCollapse||b._inCollapse?0:1);
+    if(al<=0.02) continue;
+    const emph = viewEmphasized(e);
+    const sel = state.selected && (e.source===state.selected || e.target===state.selected);
+    ctx.strokeStyle = edgeColor(e);
+    ctx.globalAlpha = Math.min(1, al * (sel?1.6:1));
+    ctx.lineWidth = (emph?1.4:1) * (sel?1.8:1);
+    if(state.view==='timeline'){
+      ctx.beginPath();
+      ctx.moveTo(sa.x,sa.y);
+      ctx.quadraticCurveTo((sa.x+sb.x)/2, (sa.y+sb.y)/2 - 14, sb.x, sb.y);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(sa.x,sa.y);
+      ctx.lineTo(sb.x,sb.y);
+      ctx.stroke();
+      if(cam.z>1.1 && emph){
+        const ang = Math.atan2(sb.y-sa.y, sb.x-sa.x);
+        const bx = sb.x - Math.cos(ang)*(nodeRadius(b)*cam.z+2);
+        const by = sb.y - Math.sin(ang)*(nodeRadius(b)*cam.z+2);
+        ctx.beginPath();
+        ctx.moveTo(bx,by);
+        ctx.lineTo(bx - Math.cos(ang-0.42)*7, by - Math.sin(ang-0.42)*7);
+        ctx.lineTo(bx - Math.cos(ang+0.42)*7, by - Math.sin(ang+0.42)*7);
+        ctx.closePath();
+        ctx.fillStyle = edgeColor(e);
+        ctx.fill();
+      }
+    }
+    if(cam.z>1.5 && (emph || sel) && graph.edges.length<800){
+      ctx.globalAlpha = Math.min(1, al+0.15);
+      ctx.fillStyle = '#8b96a5';
+      ctx.font = '9px ui-monospace,Menlo,monospace';
+      ctx.textAlign='center';
+      ctx.fillText(e.relation, (sa.x+sb.x)/2, (sa.y+sb.y)/2 - 3);
+    }
+  }
+  ctx.globalAlpha = 1;
+  for(const n of nodeList){
+    if(!visible.has(n.id)) continue;
+    const s = toScreen(n.x,n.y);
+    const r = nodeRadius(n)*cam.z;
+    const al = nodeAlpha(n);
+    if(al<=0.02) continue;
+    const col = nodeColor(n);
+    ctx.globalAlpha = al;
+    if(state.view==='epistemic' && n.epistemic==='disputed'){
+      const pr = r + 3 + Math.sin(now/180)*2.5;
+      ctx.beginPath(); ctx.arc(s.x,s.y,pr,0,Math.PI*2);
+      ctx.strokeStyle = EPISTEMIC_COLORS.disputed; ctx.lineWidth=2; ctx.stroke();
+    }
+    if(state.view==='epistemic' && n.epistemic==='unknown'){
+      ctx.globalAlpha = al*0.8;
+    }
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,r,0,Math.PI*2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    if(state.view==='authority' || state.view==='knowledge'){
+      ctx.globalAlpha = al*0.35;
+      ctx.beginPath(); ctx.arc(s.x,s.y,r+2.5,0,Math.PI*2);
+      ctx.fillStyle = col; ctx.fill();
+      ctx.globalAlpha = al;
+    }
+    const lc = n.lifecycle ? LIFECYCLE[n.lifecycle] : null;
+    if(lc && lc.color){
+      ctx.beginPath(); ctx.arc(s.x,s.y,r+3.5,0,Math.PI*2);
+      ctx.strokeStyle = lc.color; ctx.lineWidth = 1.5;
+      ctx.setLineDash(lc.dash? [3,3] : []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if(state.selected===n.id){
+      ctx.beginPath(); ctx.arc(s.x,s.y,r+6,0,Math.PI*2);
+      ctx.strokeStyle = '#e8b339'; ctx.lineWidth=2; ctx.stroke();
+    } else if(state.hoverId===n.id){
+      ctx.beginPath(); ctx.arc(s.x,s.y,r+4.5,0,Math.PI*2);
+      ctx.strokeStyle = '#d7dee9'; ctx.lineWidth=1.2; ctx.stroke();
+    } else if(state.matches && state.matches.has(n.id)){
+      ctx.beginPath(); ctx.arc(s.x,s.y,r+4.5,0,Math.PI*2);
+      ctx.strokeStyle = '#38d1d1'; ctx.lineWidth=1.2; ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+  const showAllLabels = cam.z>0.85 && nodeList.length<400;
+  ctx.font = '11px ui-sans-serif,system-ui,sans-serif';
+  ctx.textAlign = 'center';
+  for(const n of nodeList){
+    if(!visible.has(n.id)) continue;
+    const show = showAllLabels || state.hoverId===n.id || state.selected===n.id || (n.importance!=null && n.importance>0.65) || (state.matches && state.matches.has(n.id) && state.matches.size<60);
+    if(!show) continue;
+    const s = toScreen(n.x,n.y);
+    const al = nodeAlpha(n);
+    if(al<=0.05) continue;
+    ctx.globalAlpha = Math.min(1, al+0.15);
+    const label = n.label.length>34 ? n.label.slice(0,33)+'…' : n.label;
+    const r = nodeRadius(n)*cam.z;
+    ctx.fillStyle = 'rgba(11,14,20,0.75)';
+    const tw = ctx.measureText(label).width;
+    ctx.fillRect(s.x-tw/2-3, s.y-r-16, tw+6, 13);
+    ctx.fillStyle = '#d7dee9';
+    ctx.fillText(label, s.x, s.y-r-6);
+  }
+  ctx.globalAlpha = 1;
+  drawAggregates(now);
+}
+function animActive(){
+  if(state.view==='epistemic' && nodeList.some(n=>n.epistemic==='disputed')) return true;
+  if(state.selected || state.hoverId) return true;
+  return false;
+}
+function drawAggregates(now){
+  for(const key of state.collapsed){
+    const members = nodeList.filter(n=>n.cluster===key && nodeVisible(n));
+    if(!members.length) continue;
+    let cx=0, cy=0;
+    for(const m of members){ cx+=m.x; cy+=m.y; }
+    cx/=members.length; cy/=members.length;
+    const s = toScreen(cx,cy);
+    const r = (10 + Math.sqrt(members.length)*4)*cam.z;
+    ctx.beginPath();
+    for(let i=0;i<6;i++){
+      const a = i/6*Math.PI*2 - Math.PI/2;
+      const px = s.x+Math.cos(a)*r, py = s.y+Math.sin(a)*r;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#1a2030';
+    ctx.fill();
+    ctx.strokeStyle = '#e8b339';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#e8b339';
+    ctx.font = '10px ui-sans-serif,system-ui,sans-serif';
+    ctx.textAlign='center';
+    const label = key.replace(/^_+/,'').slice(0,22)+' ('+members.length+')';
+    ctx.fillText(label, s.x, s.y - r - 6);
+    aggPositions.set(key, {x:cx, y:cy, members:members.length});
+  }
+  for(const key of [...aggPositions.keys()]){
+    if(!state.collapsed.has(key)) aggPositions.delete(key);
+  }
+}
+const aggPositions = new Map();
+function drawContainers(visible){
+  const boxes = new Map();
+  for(const n of nodeList){
+    if(!visible.has(n.id) || n.cluster==='_none') continue;
+    if(!boxes.has(n.cluster)) boxes.set(n.cluster, {x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity});
+    const b = boxes.get(n.cluster);
+    const r = nodeRadius(n)+14;
+    b.x0 = Math.min(b.x0, n.x-r); b.y0 = Math.min(b.y0, n.y-r);
+    b.x1 = Math.max(b.x1, n.x+r); b.y1 = Math.max(b.y1, n.y+r);
+  }
+  for(const [key,b] of boxes){
+    const p0 = toScreen(b.x0,b.y0), p1 = toScreen(b.x1,b.y1);
+    const hue = (hashStr(key)*37)%360;
+    ctx.fillStyle = 'hsla('+hue+', 50%, 50%, 0.05)';
+    ctx.strokeStyle = 'hsla('+hue+', 55%, 60%, 0.4)';
+    ctx.lineWidth = 1.2;
+    const x = p0.x-10, y = p0.y-24, w = p1.x-p0.x+20, h = p1.y-p0.y+34;
+    if(ctx.roundRect){
+      ctx.beginPath(); ctx.roundRect(x,y,w,h,10); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillRect(x,y,w,h); ctx.strokeRect(x,y,w,h);
+    }
+    ctx.fillStyle = 'hsla('+hue+', 60%, 70%, 0.9)';
+    ctx.font = '10px ui-sans-serif,system-ui,sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(key.replace(/^_+/,'').slice(0,40), x+8, y+14);
+  }
+}
+function drawTimelineAxis(w,h){
+  if(!timelineRange) return;
+  const {t0,t1} = timelineRange;
+  const a = toScreen(-timelineRange.W/2 - 60, 60);
+  const b = toScreen(timelineRange.W/2 + 60, 60);
+  ctx.strokeStyle = '#2a3550';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.fillStyle = '#5b6675';
+  ctx.font = '10px ui-monospace,Menlo,monospace';
+  ctx.textAlign = 'center';
+  const steps = 6;
+  for(let i=0;i<=steps;i++){
+    const t = t0 + (t1-t0)*i/steps;
+    const x = a.x + (b.x-a.x)*i/steps;
+    ctx.beginPath(); ctx.moveTo(x, a.y-4); ctx.lineTo(x, a.y+4); ctx.stroke();
+    const d = new Date(t);
+    ctx.fillText(isNaN(d.getTime())? '' : d.toISOString().slice(0,10), x, a.y+16);
+  }
+}
+function fitView(){
+  const vis = nodeList.filter(n=>nodeVisible(n));
+  if(!vis.length){ cam.x=0; cam.y=0; cam.z=1; state.dirty=true; return; }
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const n of vis){
+    x0=Math.min(x0,n.x); y0=Math.min(y0,n.y);
+    x1=Math.max(x1,n.x); y1=Math.max(y1,n.y);
+  }
+  const w = canvas.clientWidth||800, h = canvas.clientHeight||600;
+  const bw = Math.max(60, x1-x0+120), bh = Math.max(60, y1-y0+120);
+  cam.z = clamp(Math.min(w/bw, h/bh), 0.04, 2.5);
+  cam.x = (x0+x1)/2; cam.y = (y0+y1)/2;
+  state.dirty = true;
+}
+
+let focusSet = new Set();
+function computeFocusSet(id){
+  focusSet = new Set([id]);
+  if(!id) return;
+  let frontier = new Set([id]);
+  for(let d=0; d<2; d++){
+    const next = new Set();
+    for(const nid of frontier){
+      for(const a of (adjacency.get(nid)||[])){
+        if(!focusSet.has(a.other)){ focusSet.add(a.other); next.add(a.other); }
+      }
+    }
+    frontier = next;
+  }
+}
+function computeMatches(){
+  const q = state.search.trim().toLowerCase();
+  if(!q){ state.matches = null; document.getElementById('searchCount').textContent=''; return; }
+  const m = new Set();
+  for(const n of nodeList){
+    if(n.label.toLowerCase().includes(q) || n.id.includes(q) || n.type.includes(q) ||
+       JSON.stringify(n.metadata).toLowerCase().includes(q)) m.add(n.id);
+  }
+  state.matches = m;
+  document.getElementById('searchCount').textContent = m.size + ' hit' + (m.size===1?'':'s');
+  state.dirty = true;
+}
+function pickAt(sx,sy){
+  const wp = toWorld(sx,sy);
+  let best = null, bestD = Infinity;
+  for(const n of nodeList){
+    if(!nodeVisible(n)) continue;
+    const dx = n.x-wp.x, dy = n.y-wp.y;
+    const d = dx*dx+dy*dy;
+    const r = nodeRadius(n)+5/Math.max(0.05,cam.z);
+    if(d < r*r && d < bestD){ best = n; bestD = d; }
+  }
+  if(best) return {node:best};
+  for(const [key,agg] of aggPositions){
+    const dx = agg.x-wp.x, dy = agg.y-wp.y;
+    const r = (10 + Math.sqrt(agg.members)*4) + 6/cam.z;
+    if(dx*dx+dy*dy < r*r) return {aggCluster:key};
+  }
+  return null;
+}
+
+function rebuildGraph(){
+  const t0 = performance.now();
+  parseInput._err = null;
+  const res = parseInput(document.getElementById('inputText').value);
+  buildIndexes();
+  computeClusters(state.cluster);
+  layoutForceInit();
+  state.collapsed.clear();
+  aggPositions.clear();
+  if(state.selected && !graph.nodes.has(state.selected)) state.selected = null;
+  if(state.focusId && !graph.nodes.has(state.focusId)) state.focusId = null;
+  computeFocusSet(state.focusId);
+  computeMatches();
+  initPhysics();
+  document.getElementById('fmtChip').textContent = res.formats.length ? res.formats.join(' + ') : 'empty';
+  document.getElementById('countStats').textContent = graph.nodes.size + ' nodes · ' + graph.edges.length + ' edges · ' + Math.round(performance.now()-t0) + ' ms';
+  const errEl = document.getElementById('parseErr');
+  errEl.textContent = parseInput._err ? '⚠ ' + parseInput._err : '';
+  errEl.className = parseInput._err ? 'chip err' : '';
+  updateLegend();
+  updateInspector();
+  applyLayoutForView();
+  fitView();
+}
+
+function updateLegend(){
+  const el = document.getElementById('legend');
+  let items = [];
+  switch(state.view){
+    case 'authority':
+      items = [['sovereign','Sovereign'],['deed','Deed'],['warrant','Warrant'],['worker','Worker'],['custodian','Custodian'],['archivist','Archivist'],['domain','Domain']].map(([t,l])=>[TYPE_COLORS[t], l]);
+      break;
+    case 'knowledge':
+      items = ['claim','evidence','decision','proposal','implementation','question','risk','dependency','concept'].map(t=>[TYPE_COLORS[t], t[0].toUpperCase()+t.slice(1)]);
+      break;
+    case 'epistemic':
+    case 'provenance':
+      items = Object.entries(EPISTEMIC_COLORS).map(([k,c])=>[c, k.replace(/_/g,' ')]);
+      break;
+    case 'timeline':
+      items = [['#2a3550','chronological axis'],['#7fd0c9','timestamped event'],['#8b96a5','undated (below)']];
+      break;
+    case 'dependency':
+      items = [['#ff5470','depends_on edge'],['#38d1d1','implements edge'],['#8b96a5','hue = dependency group']];
+      break;
+    case 'domain':
+      items = [['#3ddc84','domain container'],['#8b96a5','hue = domain cluster']];
+      break;
+    default:
+      items = [['#3a4658','relationship edge']];
+  }
+  const lifecycle = [['verified',false],['implemented_unverified',true],['archived',false],['rejected',false],['superseded',true]];
+  let html = '<div class="lt">' + esc(VIEW_DEFS.find(v=>v.id===state.view).name) + ' view</div>';
+  for(const [c,l] of items) html += '<div class="row"><span class="sw" style="background:'+c+'"></span>'+esc(l)+'</div>';
+  if(state.view==='authority' || state.view==='knowledge' || state.view==='epistemic'){
+    html += '<div class="lt" style="margin-top:6px">lifecycle ring</div>';
+    for(const [k,dash] of lifecycle){
+      html += '<div class="row"><span class="sw" style="background:transparent;border:1.5px '+(dash?'dashed':'solid')+' '+LIFECYCLE[k].color+'"></span>'+esc(k.replace(/_/g,' '))+'</div>';
+    }
+  }
+  el.innerHTML = html;
+}
+
+function authorityChain(id){
+  const chain = [];
+  const seen = new Set([id]);
+  let cur = id;
+  while(chain.length < 14){
+    let up = null;
+    for(const a of (adjacency.get(cur)||[])){
+      if(a.dir===-1 && ['grants','authorizes','delegates','owns'].includes(a.rel) && !seen.has(a.other)){ up = a.other; break; }
+      if(a.dir===1 && a.rel==='received' && !seen.has(a.other)){ up = a.other; break; }
+    }
+    if(!up) break;
+    chain.push(up); seen.add(up); cur = up;
+  }
+  return chain;
+}
+function revHistory(n){
+  if(Array.isArray(n.metadata.revisions)) return n.metadata.revisions;
+  if(Array.isArray(n.metadata.history)) return n.metadata.history;
+  if(n.metadata.revised_at || n.metadata.modified_at) return [{date:n.metadata.revised_at||n.metadata.modified_at, note:'last modified'}];
+  return [];
+}
+function updateInspector(){
+  const body = document.getElementById('inspBody');
+  const empty = document.getElementById('inspEmpty');
+  const n = state.selected ? graph.nodes.get(state.selected) : null;
+  if(!n){
+    body.style.display='none'; empty.style.display='block';
+    return;
+  }
+  empty.style.display='none'; body.style.display='block';
+  const rels = (adjacency.get(n.id)||[]).slice().sort((a,b)=>a.rel.localeCompare(b.rel));
+  const relOut = rels.filter(r=>r.dir===1), relIn = rels.filter(r=>r.dir===-1);
+  const evidenceRels = rels.filter(r=>['supports','verifies'].includes(r.rel));
+  let html = '';
+  html += '<div class="ihead"><div class="itype" style="color:'+(TYPE_COLORS[n.type]||'#8b96a5')+'">'+esc(n.type)+'</div><h2>'+esc(n.label)+'</h2><div class="iid">'+esc(n.id)+'</div></div>';
+  html += '<div class="isec"><h4>Identity</h4>';
+  html += '<div class="kv"><span class="k">type</span><span class="v"><span class="tag" style="color:'+(TYPE_COLORS[n.type]||'#8b96a5')+';border-color:'+(TYPE_COLORS[n.type]||'#8b96a5')+'">'+esc(n.type)+'</span></span></div>';
+  if(n.description) html += '<div class="kv"><span class="k">description</span><span class="v">'+esc(n.description)+'</span></div>';
+  html += '</div>';
+  html += '<div class="isec"><h4>Metrics</h4>';
+  if(n.importance!=null) html += '<div class="kv"><span class="k">importance</span><span class="v">'+n.importance.toFixed(2)+'</span></div><div class="bar"><i style="width:'+(n.importance*100)+'%"></i></div>';
+  if(n.confidence!=null) html += '<div class="kv"><span class="k">confidence</span><span class="v">'+n.confidence.toFixed(2)+'</span></div><div class="bar"><i style="width:'+(n.confidence*100)+'%;background:var(--ok)"></i></div>';
+  html += '<div class="kv"><span class="k">degree</span><span class="v">'+n.degree+'</span></div>';
+  html += '<div class="kv"><span class="k">cluster</span><span class="v">'+esc(n.cluster.replace(/^_+/,''))+'</span></div>';
+  html += '</div>';
+  html += '<div class="isec"><h4>Status</h4>';
+  html += '<div class="kv"><span class="k">lifecycle</span><span class="v">'+(n.lifecycle?'<span class="tag" style="color:'+(LIFECYCLE[n.lifecycle].color||'#8b96a5')+'">'+esc(n.lifecycle.replace(/_/g,' '))+'</span>':'<span style="color:var(--faint)">—</span>')+'</span></div>';
+  html += '<div class="kv"><span class="k">epistemic</span><span class="v">'+(n.epistemic?'<span class="tag" style="color:'+EPISTEMIC_COLORS[n.epistemic]+';border-color:'+EPISTEMIC_COLORS[n.epistemic]+'">'+esc(n.epistemic.replace(/_/g,' '))+'</span>':'<span style="color:var(--faint)">—</span>')+'</span></div>';
+  html += '</div>';
+  html += '<div class="isec"><h4>Provenance</h4>';
+  html += '<div class="kv"><span class="k">origin</span><span class="v">'+esc(n.metadata.origin || 'graph-local · parsed input')+'</span></div>';
+  if(evidenceRels.length){
+    html += '<div class="kv"><span class="k">evidence</span><span class="v">';
+    for(const r of evidenceRels.slice(0,8)) html += '<div class="relrow" data-node="'+esc(r.other)+'"><span class="rrel">'+esc(r.rel)+'</span><span class="rnode">'+esc(graph.nodes.get(r.other)?graph.nodes.get(r.other).label:r.other)+'</span></div>';
+    html += '</span></div>';
+  }
+  const chain = authorityChain(n.id);
+  if(chain.length){
+    html += '<div class="kv"><span class="k">authority chain</span><span class="v">';
+    for(const c of chain) html += '<div class="chainstep" data-node="'+esc(c)+'">'+esc(graph.nodes.get(c)?graph.nodes.get(c).label:c)+'</div>';
+    html += '</span></div>';
+  }
+  const revs = revHistory(n);
+  html += '<div class="kv"><span class="k">revisions</span><span class="v">' + (revs.length ? '' : '<span style="color:var(--faint)">none recorded</span>');
+  for(const r of revs.slice(0,10)) html += '<div class="revrow">'+esc(r.date||r.at||r.timestamp||'')+' '+esc(r.note||r.summary||r.by||'')+'</div>';
+  html += '</span></div></div>';
+  html += '<div class="isec"><h4>Relationships</h4>';
+  if(!rels.length) html += '<div style="color:var(--faint);font-size:12px">none</div>';
+  for(const r of relOut.slice(0,40)) html += '<div class="relrow" data-node="'+esc(r.other)+'"><span class="rrel">'+esc(r.rel)+' →</span><span class="rnode">'+esc(graph.nodes.get(r.other)?graph.nodes.get(r.other).label:r.other)+'</span></div>';
+  for(const r of relIn.slice(0,40)) html += '<div class="relrow rin" data-node="'+esc(r.other)+'"><span class="rrel">← '+esc(r.rel)+'</span><span class="rnode">'+esc(graph.nodes.get(r.other)?graph.nodes.get(r.other).label:r.other)+'</span></div>';
+  if(rels.length>80) html += '<div style="color:var(--faint);font-size:11px">… '+(rels.length-80)+' more</div>';
+  html += '</div>';
+  html += '<div class="isec"><h4>Timeline</h4>';
+  if(n.ts!=null){
+    const dated = nodeList.filter(x=>x.ts!=null).sort((a,b)=>a.ts-b.ts);
+    const pos = dated.findIndex(x=>x.id===n.id)+1;
+    html += '<div class="kv"><span class="k">date</span><span class="v">'+esc(new Date(n.ts).toISOString().replace('T',' ').slice(0,19))+'</span></div>';
+    html += '<div class="kv"><span class="k">position</span><span class="v">'+pos+' of '+dated.length+' (chronological)</span></div>';
+  } else {
+    html += '<div style="color:var(--faint);font-size:12px">no timestamp detected</div>';
+  }
+  html += '</div>';
+  const metaEntries = Object.entries(n.metadata).filter(([k])=>k!=='revisions'&&k!=='history');
+  if(metaEntries.length){
+    html += '<div class="isec"><h4>Metadata</h4>';
+    for(const [k,v] of metaEntries.slice(0,30)) html += '<div class="kv"><span class="k">'+esc(k)+'</span><span class="v">'+esc(typeof v==='object'?JSON.stringify(v):v)+'</span></div>';
+    html += '</div>';
+  }
+  body.innerHTML = html;
+}
+
+document.getElementById('inspBody').addEventListener('click', (ev)=>{
+  const row = ev.target.closest('[data-node]');
+  if(!row) return;
+  selectNode(row.getAttribute('data-node'), true);
+});
+function selectNode(id, center){
+  state.selected = id;
+  updateInspector();
+  state.dirty = true;
+  if(center){
+    const n = graph.nodes.get(id);
+    if(n){ cam.x = n.x; cam.y = n.y; cam.z = Math.max(cam.z, 1.1); }
+  }
+}
+
+let mouse = {x:0,y:0,downX:0,downY:0,mode:null,moved:false};
+canvas.addEventListener('mousedown', (ev)=>{
+  const rect = canvas.getBoundingClientRect();
+  const sx = ev.clientX-rect.left, sy = ev.clientY-rect.top;
+  const hit = pickAt(sx,sy);
+  mouse = {x:sx, y:sy, downX:sx, downY:sy, mode:'maybe', moved:false, hit};
+});
+canvas.addEventListener('mousemove', (ev)=>{
+  const rect = canvas.getBoundingClientRect();
+  const sx = ev.clientX-rect.left, sy = ev.clientY-rect.top;
+  if(mouse.mode==='maybe' && Math.hypot(sx-mouse.downX, sy-mouse.downY)>3){
+    const hit = mouse.hit;
+    if(hit && hit.node){
+      mouse.mode = 'dragNode';
+      state.draggingNode = {node:hit.node, idx:idToIdx.get(hit.node.id)};
+      canvas.classList.add('dragging');
+      if(phys) phys.postMessage({type:'pin', i:state.draggingNode.idx, x:hit.node.x, y:hit.node.y, on:true});
+    } else {
+      mouse.mode = 'pan';
+      canvas.classList.add('dragging');
+    }
+  }
+  if(mouse.mode==='dragNode' && state.draggingNode){
+    const wp = toWorld(sx,sy);
+    const n = state.draggingNode.node;
+    n.x = wp.x; n.y = wp.y;
+    if(phys) phys.postMessage({type:'pin', i:state.draggingNode.idx, x:wp.x, y:wp.y, on:true});
+    state.dirty = true;
+  } else if(mouse.mode==='pan'){
+    cam.x -= (sx-mouse.x)/cam.z;
+    cam.y -= (sy-mouse.y)/cam.z;
+    state.dirty = true;
+  } else {
+    const hit = pickAt(sx,sy);
+    const id = hit && hit.node ? hit.node.id : null;
+    if(id !== state.hoverId){ state.hoverId = id; state.dirty = true; }
+    canvas.style.cursor = hit? 'pointer' : 'grab';
+  }
+  mouse.x = sx; mouse.y = sy;
+});
+window.addEventListener('mouseup', ()=>{
+  if(mouse.mode==='maybe' && mouse.hit){
+    if(mouse.hit.node) selectNode(mouse.hit.node.id, false);
+    else if(mouse.hit.aggCluster){ state.collapsed.delete(mouse.hit.aggCluster); toast('expanded '+mouse.hit.aggCluster.replace(/^_+/,'')); }
+  }
+  if(mouse.mode==='dragNode' && state.draggingNode && phys){
+    phys.postMessage({type:'pin', i:state.draggingNode.idx, x:state.draggingNode.node.x, y:state.draggingNode.node.y, on:false});
+  }
+  state.draggingNode = null;
+  canvas.classList.remove('dragging');
+  mouse.mode = null;
+});
+canvas.addEventListener('mouseleave', ()=>{ state.hoverId=null; state.dirty=true; });
+canvas.addEventListener('dblclick', (ev)=>{
+  const rect = canvas.getBoundingClientRect();
+  const hit = pickAt(ev.clientX-rect.left, ev.clientY-rect.top);
+  if(hit && hit.node){
+    state.focusId = hit.node.id;
+    computeFocusSet(hit.node.id);
+    selectNode(hit.node.id, false);
+    cam.x = hit.node.x; cam.y = hit.node.y;
+    cam.z = Math.max(cam.z*1.6, 1.2);
+    toast('focused: '+hit.node.label);
+  } else if(hit && hit.aggCluster){
+    state.collapsed.delete(hit.aggCluster);
+  } else {
+    state.focusId = null; computeFocusSet(null);
+    fitView();
+  }
+  state.dirty = true;
+});
+canvas.addEventListener('contextmenu', (ev)=>{
+  ev.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const hit = pickAt(ev.clientX-rect.left, ev.clientY-rect.top);
+  if(hit && hit.node){
+    const key = hit.node.cluster;
+    if(state.collapsed.has(key)){ state.collapsed.delete(key); toast('expanded '+key.replace(/^_+/,'')); }
+    else if(key && key!=='_none'){ state.collapsed.add(key); toast('collapsed '+key.replace(/^_+/,'')); }
+    state.dirty = true;
+  }
+});
+canvas.addEventListener('wheel', (ev)=>{
+  ev.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const sx = ev.clientX-rect.left, sy = ev.clientY-rect.top;
+  const before = toWorld(sx,sy);
+  cam.z = clamp(cam.z * Math.pow(1.0015, -ev.deltaY), 0.03, 6);
+  const after = toWorld(sx,sy);
+  cam.x += before.x-after.x;
+  cam.y += before.y-after.y;
+  state.dirty = true;
+}, {passive:false});
+let touchState = null;
+canvas.addEventListener('touchstart', (ev)=>{
+  if(ev.touches.length===1){
+    const t = ev.touches[0], rect = canvas.getBoundingClientRect();
+    touchState = {mode:'maybe', x:t.clientX-rect.left, y:t.clientY-rect.top, hit:pickAt(t.clientX-rect.left, t.clientY-rect.top)};
+  } else if(ev.touches.length===2){
+    touchState = {mode:'pinch', d:Math.hypot(ev.touches[0].clientX-ev.touches[1].clientX, ev.touches[0].clientY-ev.touches[1].clientY), z:cam.z};
+  }
+}, {passive:true});
+canvas.addEventListener('touchmove', (ev)=>{
+  ev.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  if(touchState && touchState.mode==='maybe' && ev.touches.length===1){
+    const t = ev.touches[0];
+    const sx = t.clientX-rect.left, sy = t.clientY-rect.top;
+    if(Math.hypot(sx-touchState.x, sy-touchState.y)>4){
+      if(touchState.hit && touchState.hit.node){ touchState.mode='dragNode'; state.draggingNode={node:touchState.hit.node, idx:idToIdx.get(touchState.hit.node.id)}; if(phys) phys.postMessage({type:'pin', i:state.draggingNode.idx, x:touchState.hit.node.x, y:touchState.hit.node.y, on:true}); }
+      else touchState.mode='pan';
+    }
+  }
+  if(touchState && touchState.mode==='pan' && ev.touches.length===1){
+    const t = ev.touches[0];
+    const sx = t.clientX-rect.left, sy = t.clientY-rect.top;
+    cam.x -= (sx-touchState.x)/cam.z; cam.y -= (sy-touchState.y)/cam.z;
+    touchState.x = sx; touchState.y = sy;
+    state.dirty = true;
+  } else if(touchState && touchState.mode==='dragNode' && ev.touches.length===1 && state.draggingNode){
+    const t = ev.touches[0];
+    const wp = toWorld(t.clientX-rect.left, t.clientY-rect.top);
+    state.draggingNode.node.x = wp.x; state.draggingNode.node.y = wp.y;
+    if(phys) phys.postMessage({type:'pin', i:state.draggingNode.idx, x:wp.x, y:wp.y, on:true});
+    state.dirty = true;
+  } else if(touchState && touchState.mode==='pinch' && ev.touches.length===2){
+    const d = Math.hypot(ev.touches[0].clientX-ev.touches[1].clientX, ev.touches[0].clientY-ev.touches[1].clientY);
+    cam.z = clamp(touchState.z * d/Math.max(1,touchState.d), 0.03, 6);
+    state.dirty = true;
+  }
+}, {passive:false});
+canvas.addEventListener('touchend', ()=>{
+  if(touchState && touchState.mode==='maybe' && touchState.hit && touchState.hit.node) selectNode(touchState.hit.node.id, false);
+  if(touchState && touchState.mode==='dragNode' && state.draggingNode && phys) phys.postMessage({type:'pin', i:state.draggingNode.idx, x:state.draggingNode.node.x, y:state.draggingNode.node.y, on:false});
+  state.draggingNode = null; touchState = null;
+});
+
+document.addEventListener('keydown', (ev)=>{
+  const tag = (ev.target.tagName||'').toLowerCase();
+  if(tag==='textarea' || tag==='input' || tag==='select'){
+    if(ev.key==='Escape') ev.target.blur();
+    return;
+  }
+  const vi = parseInt(ev.key,10);
+  if(vi>=1 && vi<=8){ setView(VIEW_DEFS[vi-1].id); return; }
+  if(ev.key==='f' || ev.key==='F'){ fitView(); return; }
+  if(ev.key==='r' || ev.key==='R'){ relayout(); return; }
+  if(ev.key==='/'){ ev.preventDefault(); document.getElementById('search').focus(); return; }
+  if(ev.key==='Escape'){
+    state.focusId=null; computeFocusSet(null); state.selected=null; updateInspector(); state.dirty=true;
+  }
+});
+function setView(id){
+  state.view = id;
+  document.querySelectorAll('.vtab').forEach(b=>b.classList.toggle('active', b.dataset.view===id));
+  timelineRange = null;
+  updateLegend();
+  applyLayoutForView();
+}
+function relayout(){
+  if(state.view==='timeline'){ layoutTimeline(); }
+  else if(state.view==='dependency'){ layoutLayered(); }
+  else {
+    computeClusters(state.cluster);
+    layoutForceInit();
+    physPositionsFromNodes();
+    physClusterTargets();
+    physKick();
+  }
+  state.dirty = true;
+}
+
+document.getElementById('inputText').addEventListener('input', debounce(rebuildGraph, 350));
+document.getElementById('parseBtn').addEventListener('click', rebuildGraph);
+document.getElementById('collapseInput').addEventListener('click', ()=>{
+  const ta = document.getElementById('inputText');
+  const hidden = ta.style.display==='none';
+  ta.style.display = hidden? '' : 'none';
+  document.getElementById('collapseInput').textContent = hidden? '−' : '+';
+  document.getElementById('inputPanel').style.flexBasis = hidden? '' : '150px';
+});
+document.getElementById('search').addEventListener('input', (ev)=>{
+  state.search = ev.target.value;
+  computeMatches();
+});
+document.getElementById('search').addEventListener('keydown', (ev)=>{
+  if(ev.key==='Enter' && state.matches && state.matches.size){
+    const first = nodeList.find(n=>state.matches.has(n.id));
+    if(first) selectNode(first.id, true);
+  }
+});
+document.getElementById('clusterSel').addEventListener('change', (ev)=>{
+  state.cluster = ev.target.value;
+  computeClusters(state.cluster);
+  relayout();
+});
+document.getElementById('fitBtn').addEventListener('click', fitView);
+document.getElementById('relayoutBtn').addEventListener('click', relayout);
+document.getElementById('ledgerBtn').addEventListener('click', (ev)=>{
+  state.ledger = !state.ledger;
+  ev.currentTarget.classList.toggle('on', state.ledger);
+  toast(state.ledger? 'Witness Ledger Mode: on' : 'Witness Ledger Mode: off');
+  state.dirty = true;
+});
+const vtabs = document.getElementById('vtabs');
+VIEW_DEFS.forEach((v,i)=>{
+  const b = document.createElement('button');
+  b.className = 'vtab' + (v.id===state.view?' active':'');
+  b.dataset.view = v.id;
+  b.innerHTML = '<span class="k">'+(i+1)+'</span>'+esc(v.name);
+  b.addEventListener('click', ()=>setView(v.id));
+  vtabs.appendChild(b);
+});
+
+function makeDivider(divId, panelId, dir){
+  const div = document.getElementById(divId), panel = document.getElementById(panelId);
+  let start = null;
+  div.addEventListener('mousedown', (ev)=>{
+    start = {x:ev.clientX, w:panel.getBoundingClientRect().width};
+    ev.preventDefault();
+  });
+  window.addEventListener('mousemove', (ev)=>{
+    if(!start) return;
+    const dx = (ev.clientX-start.x) * dir;
+    panel.style.flexBasis = clamp(start.w+dx, 160, window.innerWidth*0.6)+'px';
+    state.dirty = true;
+  });
+  window.addEventListener('mouseup', ()=>{ start=null; });
+}
+makeDivider('divL','inputPanel',1);
+makeDivider('divR','inspector',-1);
+
+const DEMO = [
+'sovereign: momo',
+'warrants:',
+'  - archive_admin',
+'  - research_warrant',
+'workers:',
+'  - claude',
+'  - agent7',
+'domains:',
+'  - archive',
+'  - knowledge',
+'',
+'Momo owns Archive.',
+'Claude received Archive Warrant.',
+'Claude delegated Research Warrant to Agent7.',
+'Agent7 archived DocumentSetA.',
+'Agent7 observes Archive.',
+'',
+'Claim: Archive index is complete',
+'epistemic: evidence_supported',
+'confidence: 0.8',
+'',
+'Evidence: Index audit report',
+'lifecycle: verified',
+'timestamp: 2024-05-01',
+'',
+'Decision: Adopt single-file renderer',
+'epistemic: decision',
+'lifecycle: verified',
+'timestamp: 2024-05-02',
+'',
+'Risk: Index drift over time',
+'epistemic: proposed',
+'',
+'Question: Who reviews archived sets?',
+'epistemic: user_reported',
+'',
+'- actor: agent7',
+'  action: archive',
+'  timestamp: 2024-06-11T10:00:00Z',
+'  warrant: archive_admin',
+'  result: ok',
+'',
+'- actor: claude',
+'  action: delegate',
+'  timestamp: 2024-06-10T09:30:00Z',
+'  warrant: research_warrant',
+'  result: ok',
+'',
+'```mermaid',
+'DocumentSetA --> Archive',
+'```',
+'',
+'```json',
+'{"source":"AuditBot","target":"Index audit report","relation":"verifies"}',
+'```'
+].join('\n');
+
+const SAMPLE_AUCTOR = [
+'sovereign: momo',
+'warrants:',
+'  - archive_admin',
+'  - research_warrant',
+'  - memory_warrant',
+'workers:',
+'  - claude',
+'  - copilot',
+'  - agent7',
+'domains:',
+'  - archive',
+'  - knowledge',
+'  - memory',
+'  - infrastructure'
+].join('\n');
+
+const SAMPLE_MKC = [
+'Claim: Provenance must be graph-local',
+'epistemic: source_defined',
+'lifecycle: verified',
+'timestamp: 2024-01-10',
+'',
+'Evidence: Witness ledger entry 441',
+'timestamp: 2024-01-12',
+'',
+'Claim: Export requires user consent',
+'epistemic: disputed',
+'',
+'Decision: Ship single-file renderer',
+'epistemic: decision',
+'lifecycle: implemented_unverified',
+'timestamp: 2024-02-01',
+'',
+'Proposal: Add offscreen canvas layer',
+'epistemic: proposed',
+'',
+'Risk: Layout thrash at 10k nodes',
+'epistemic: user_reported',
+'',
+'Dependency: Physics worker',
+'',
+'Question: Who verifies archival deeds?',
+'',
+'- actor: claude',
+'  action: verify',
+'  timestamp: 2024-02-03T12:00:00Z',
+'  warrant: archive_admin',
+'  result: ok',
+'',
+'- actor: agent7',
+'  action: archive',
+'  timestamp: 2024-02-04T08:15:00Z',
+'  warrant: archive_admin',
+'  result: rejected'
+].join('\n');
+
+const SAMPLE_MERMAID = [
+'graph TD',
+'  Momo[Queen Momo] --> W1[Archive Warrant]',
+'  Momo --> W2[Research Warrant]',
+'  W1 --> Claude',
+'  W1 --> Agent7',
+'  W2 --> Agent7',
+'  Claude -->|verifies| Index',
+'  Agent7 -->|archives| DocumentSetA',
+'  DocumentSetA --> Archive'
+].join('\n');
+
+function buildSynthetic(){
+  graph.nodes.clear(); graph.edges = []; edgeKey.clear(); autoId = 0;
+  const types = ['claim','evidence','decision','worker','warrant','concept','risk'];
+  const epis = ['source_defined','evidence_supported','decision','user_reported','proposed','unknown','disputed'];
+  const t0 = Date.UTC(2023,0,1), t1 = Date.UTC(2025,0,1);
+  const rand = (n)=>Math.floor(Math.random()*n);
+  for(let d=0; d<40; d++){
+    const domId = 'domain_'+d;
+    addNode(domId, {type:'domain', label:'Domain '+d});
+    for(let i=0; i<250; i++){
+      const id = 'n_'+d+'_'+i;
+      const ty = types[rand(types.length)];
+      addNode(id, {
+        type:ty, label:ty+' '+d+'.'+i,
+        epistemic: epis[rand(epis.length)],
+        lifecycle: ['verified','implemented_unverified','archived','rejected','superseded','unreviewed'][rand(6)],
+        confidence: Math.random(),
+        ts: t0 + Math.random()*(t1-t0)
+      });
+      addEdge(id, domId, 'belongs_to');
+    }
+    for(let i=0; i<250; i++){
+      const a = 'n_'+d+'_'+i;
+      for(let k=0; k<4; k++){
+        let b = 'n_'+d+'_'+rand(250);
+        addEdge(a, b, ['depends_on','supports','references','contains'][rand(4)]);
+      }
+      if(Math.random()<0.06){
+        const d2 = rand(40);
+        addEdge(a, 'n_'+d2+'_'+rand(250), 'references');
+      }
+    }
+  }
+  document.getElementById('inputText').value = '% synthetic 10k graph generated in memory\n% '+graph.nodes.size+' nodes, '+graph.edges.length+' edges';
+  document.getElementById('fmtChip').textContent = 'synthetic';
+  buildIndexes();
+  computeClusters(state.cluster);
+  layoutForceInit();
+  state.collapsed.clear();
+  initPhysics();
+  document.getElementById('countStats').textContent = graph.nodes.size+' nodes · '+graph.edges.length+' edges';
+  computeMatches();
+  updateLegend(); updateInspector(); applyLayoutForView(); fitView();
+}
+
+document.getElementById('sampleSel').addEventListener('change', (ev)=>{
+  const v = ev.target.value;
+  if(v==='demo'){ document.getElementById('inputText').value = DEMO; rebuildGraph(); }
+  else if(v==='auctor'){ document.getElementById('inputText').value = SAMPLE_AUCTOR; rebuildGraph(); }
+  else if(v==='mkc'){ document.getElementById('inputText').value = SAMPLE_MKC; rebuildGraph(); }
+  else if(v==='mermaid'){ document.getElementById('inputText').value = SAMPLE_MERMAID; rebuildGraph(); }
+  else if(v==='synthetic'){ buildSynthetic(); }
+  ev.target.value = '';
+});
+
+if(window.OffscreenCanvas){
+  try{
+    const oc = new OffscreenCanvas(8, 8);
+    const octx = oc.getContext('2d');
+    if(octx) octx.font = '11px ui-sans-serif,system-ui,sans-serif';
+  }catch(e){}
+}
+
+function init(){
+  document.getElementById('inputText').value = DEMO;
+  resizeCanvas();
+  rebuildGraph();
+  requestAnimationFrame(render);
+}
+init();
+</script>
+</body>
+</html>
